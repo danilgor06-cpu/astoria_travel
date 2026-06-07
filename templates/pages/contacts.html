@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Контакты — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-static-page cb-animate-in">
+    <h1 class="cb-h1">Контакты</h1>
+    <p class="cb-static-lead">
+        Вопросы по бронированию, сотрудничеству для владельцев площадок или идеям по развитию сервиса — пишите.
+        Мы отвечаем в рабочие дни.
+    </p>
+
+    <div class="cb-static-grid cb-static-grid--2">
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></div>
+            <h3>Электронная почта</h3>
+            <p>
+                <a href="mailto:support@campbooking.local" class="cb-link-inline">support@campbooking.local</a>
+                <br>
+                <span style="font-size:0.8125rem;">Замените адрес на рабочий в настройках проекта.</span>
+            </p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></div>
+            <h3>Время ответа</h3>
+            <p>Обычно в течение 1–2 рабочих дней. Срочные вопросы по активной брони лучше дублировать владельцу площадки из карточки объекта.</p>
+        </div>
+    </div>
+
+    <section class="cb-static-section" style="margin-top:2rem;">
+        <h2>Владельцам</h2>
+        <p>
+            Тема письма: «Подключение площадки». Кратко опишите регион, тип объектов и контакт для связи —
+            так мы быстрее подготовим для вас доступ в кабинет владельца.
+        </p>
+    </section>
+</div>
+{% endblock %}

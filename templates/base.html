@@ -1,0 +1,657 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Астория{% endblock %}</title>
+    <meta name="theme-color" content="#2EC4B6">
+
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="manifest" href="{% static 'site.webmanifest' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="cb-body cb-animate-in cb-is-preloading {% block body_class %}{% endblock %}">
+    <div id="cb-preloader" class="cb-preloader" aria-hidden="true">
+        <div class="cb-preloader__card" role="status" aria-label="Загрузка">
+            <div class="cb-preloader__spinner" aria-hidden="true"></div>
+            <div class="cb-preloader__meta">
+                <div class="cb-preloader__brand">Астория</div>
+                <div class="cb-preloader__hint">Загружаем интерфейс…</div>
+            </div>
+        </div>
+    </div>
+
+    <header class="cb-header" data-cb-header>
+        <div class="cb-header__inner">
+            <a href="{% url 'home' %}" class="cb-logo">
+                <span class="cb-logo__sr">ASTORIA TRAVEL</span>
+                <span class="cb-logo__word cb-logo__word--left" aria-hidden="true">ASTORIA</span>
+                <img
+                    class="cb-logo__mark"
+                    src="{% static 'images/logo-no-text.png' %}"
+                    alt=""
+                    width="28"
+                    height="28"
+                    decoding="async"
+                    loading="eager"
+                    onerror="this.style.display='none'"
+                >
+                <span class="cb-logo__word cb-logo__word--right" aria-hidden="true">TRAVEL</span>
+            </a>
+
+            <nav class="cb-nav" aria-label="Основная навигация">
+                <a href="{% url 'catalog' %}">Каталог</a>
+                <a href="{% url 'map' %}">Карта</a>
+                <a href="{% url 'about' %}">О нас</a>
+            </nav>
+
+            <div class="cb-header-actions">
+                {% if user.is_authenticated %}
+                <details class="cb-header-account">
+                    <summary class="cb-header-account__summary">
+                        <span class="cb-header-account__summary-inner" aria-hidden="true">
+                            <i class="fa-solid fa-user"></i>
+                            <span class="cb-header-account__username">{{ user.username }}</span>
+                        </span>
+                    </summary>
+                    <div class="cb-header-account__panel" role="menu" aria-label="Аккаунт">
+                        <a href="{% url 'accounts:profile' %}"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Профиль</a>
+                        <a href="{% url 'accounts:profile_edit' %}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Настройки профиля</a>
+                        {% if user.is_owner %}
+                        <a href="{% url 'owner:dashboard' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Кабинет владельца</a>
+                        {% endif %}
+                        <a href="{% url 'bookings:my_bookings' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Мои бронирования</a>
+                        <div class="cb-header-account__divider" role="presentation"></div>
+                        <a href="{% url 'accounts:logout' %}" class="cb-header-account__logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Выйти</a>
+                    </div>
+                </details>
+                {% else %}
+                <details class="cb-header-account cb-header-account--guest">
+                    <summary class="cb-header-account__summary">
+                        <span class="cb-header-account__summary-inner">Войти</span>
+                    </summary>
+                    <div class="cb-header-account__panel" role="menu" aria-label="Вход">
+                        <a href="{% url 'accounts:login' %}"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Вход</a>
+                        <a href="{% url 'accounts:register' %}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Регистрация</a>
+                    </div>
+                </details>
+                {% endif %}
+            </div>
+
+            <button id="mobile-menu-btn" type="button" class="cb-menu-toggle" aria-label="Открыть меню" aria-expanded="false">
+                <i class="fa-solid fa-bars" id="menu-icon" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="cb-mobile-menu">
+            <a href="{% url 'catalog' %}"><i class="fa-solid fa-campground" aria-hidden="true"></i> Каталог</a>
+            <a href="{% url 'map' %}"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Карта</a>
+            <a href="{% url 'about' %}"><i class="fa-solid fa-seedling" aria-hidden="true"></i> О нас</a>
+            {% if user.is_authenticated %}
+                {% if user.is_owner %}
+                <a href="{% url 'owner:dashboard' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Кабинет владельца</a>
+                {% endif %}
+                <a href="{% url 'bookings:my_bookings' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Мои бронирования</a>
+                <a href="{% url 'accounts:profile' %}"><i class="fa-solid fa-user" aria-hidden="true"></i> {{ user.username }}</a>
+                <a href="{% url 'accounts:profile_edit' %}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Настройки профиля</a>
+                <a href="{% url 'accounts:logout' %}" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block" style="margin: 0.75rem 1rem;">Выйти</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Войти</a>
+                <a href="{% url 'accounts:register' %}" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block" style="margin: 0.75rem 1rem;">Регистрация</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <button id="cb-scroll-top" type="button" class="cb-scroll-top" aria-label="Наверх" title="Наверх">
+        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <section class="cb-ambience" aria-label="Звуки природы" data-cb-ambience-root>
+        <button type="button" class="cb-ambience__toggle" aria-pressed="false" data-cb-ambience-toggle>
+            <i class="fa-solid fa-music" aria-hidden="true"></i>
+            <span class="cb-ambience__toggle-text">Амбиент</span>
+        </button>
+        <div class="cb-ambience__nudge" aria-hidden="true">
+            <span class="cb-ambience__nudge-dot"></span>
+            <span class="cb-ambience__nudge-text">Звуки</span>
+        </div>
+        <div class="cb-ambience__panel" hidden data-cb-ambience-panel>
+            <div class="cb-ambience__row">
+                <label class="cb-ambience__label" for="cb-ambience-sound">Звук</label>
+                <select id="cb-ambience-sound" class="cb-ambience__select" data-cb-ambience-select>
+                    <option value="forest" data-src="{% static 'audio/forest.mp3' %}">Лес</option>
+                    <option value="water" data-src="{% static 'audio/water.mp3' %}">Вода</option>
+                </select>
+            </div>
+            <div class="cb-ambience__row">
+                <label class="cb-ambience__label" for="cb-ambience-volume">Громкость</label>
+                <input id="cb-ambience-volume" class="cb-ambience__range" type="range" min="0" max="1" step="0.01" value="0.25" data-cb-ambience-volume>
+            </div>
+            <div class="cb-ambience__hint">Звук запускается только после клика (ограничение браузеров).</div>
+        </div>
+        <audio id="cb-ambience-audio" preload="none" loop aria-hidden="true"></audio>
+    </section>
+
+    <main class="cb-main">
+        {% if messages %}
+        <div class="cb-messages" role="status">
+            {% for message in messages %}
+            <div class="cb-alert {% if message.tags == 'success' %}cb-alert--success{% elif 'error' in message.tags %}cb-alert--error{% elif 'warning' in message.tags %}cb-alert--warning{% elif 'info' in message.tags %}cb-alert--info{% else %}cb-alert--info{% endif %}" data-cb-alert>
+                <span class="cb-alert__text">{{ message }}</span>
+                <button type="button" class="cb-alert__close" aria-label="Закрыть уведомление" data-cb-alert-close>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="cb-footer">
+        <div class="cb-footer__inner">
+            <div class="cb-footer__brand">
+                <i class="fa-solid fa-campground" aria-hidden="true"></i>
+                <span>Астория</span>
+            </div>
+            <nav class="cb-footer__nav" aria-label="Дополнительные страницы">
+                <a href="{% url 'about' %}">О нас</a>
+                <a href="{% url 'home' %}#how-it-works">Как это работает</a>
+                <a href="{% url 'home' %}#for-owners">Владельцам</a>
+                <a href="{% url 'home' %}#faq">Вопросы и ответы</a>
+                <a href="{% url 'home' %}#contacts">Контакты</a>
+            </nav>
+            <p class="cb-footer__copy">&copy; 2026 Астория. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var pre = document.getElementById('cb-preloader');
+            var body = document.body;
+            if (!pre || !body) return;
+
+            var done = false;
+            function hidePreloader() {
+                if (done) return;
+                done = true;
+                pre.classList.add('is-hiding');
+                window.setTimeout(function () {
+                    pre.classList.add('is-hidden');
+                    body.classList.remove('cb-is-preloading');
+                }, 420);
+            }
+
+            // Если страница уже загружена (например, back/forward cache) — прячем сразу.
+            if (document.readyState === 'complete') {
+                hidePreloader();
+            } else {
+                window.addEventListener('load', hidePreloader, { once: true });
+                // Фолбэк: если какие-то ресурсы подвисли — всё равно не держим оверлей бесконечно.
+                window.setTimeout(hidePreloader, 3500);
+            }
+        })();
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Scroll reveal (lightweight, no deps)
+            (function () {
+                var els = Array.prototype.slice.call(document.querySelectorAll('[data-cb-reveal]'));
+                if (!els.length) return;
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    els.forEach(function (el) {
+                        el.classList.add('is-in');
+                    });
+                    return;
+                }
+                if (!('IntersectionObserver' in window)) {
+                    els.forEach(function (el) {
+                        el.classList.add('is-in');
+                    });
+                    return;
+                }
+                var io = new IntersectionObserver(
+                    function (entries) {
+                        entries.forEach(function (e) {
+                            if (e.isIntersecting) {
+                                e.target.classList.add('is-in');
+                                io.unobserve(e.target);
+                            }
+                        });
+                    },
+                    { root: null, threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+                );
+                els.forEach(function (el) {
+                    io.observe(el);
+                });
+            })();
+
+            document.querySelectorAll('[data-cb-alert]').forEach(function (el) {
+                var closeBtn = el.querySelector('[data-cb-alert-close]');
+                function dismiss() {
+                    el.classList.add('is-hiding');
+                    window.setTimeout(function () {
+                        el.remove();
+                    }, 220);
+                }
+
+                if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+                var timeout = 4500;
+                if (el.classList.contains('cb-alert--success')) timeout = 3500;
+                if (el.classList.contains('cb-alert--warning')) timeout = 6000;
+                if (el.classList.contains('cb-alert--error')) timeout = 8000;
+                window.setTimeout(dismiss, timeout);
+            });
+
+            var btn = document.getElementById('mobile-menu-btn');
+            var menu = document.getElementById('mobile-menu');
+            var icon = document.getElementById('menu-icon');
+            if (btn && menu && icon) {
+                btn.addEventListener('click', function () {
+                    var open = menu.classList.toggle('is-open');
+                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    icon.classList.toggle('fa-bars', !open);
+                    icon.classList.toggle('fa-xmark', open);
+                });
+            }
+
+            // Header transparency + scroll-to-top button
+            (function () {
+                var header = document.querySelector('[data-cb-header]');
+                var topBtn = document.getElementById('cb-scroll-top');
+                if (!header && !topBtn) return;
+
+                function onScroll() {
+                    var y = window.scrollY || document.documentElement.scrollTop || 0;
+                    if (header) header.classList.toggle('is-scrolled', y > 10);
+                    if (topBtn) topBtn.classList.toggle('is-visible', y > 600);
+                }
+
+                if (topBtn) {
+                    topBtn.addEventListener('click', function () {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                }
+
+                window.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
+            })();
+
+            // Copy-to-clipboard + small toast
+            (function () {
+                function toast(msg) {
+                    var el = document.createElement('div');
+                    el.className = 'cb-toast';
+                    el.textContent = msg;
+                    document.body.appendChild(el);
+                    window.setTimeout(function () {
+                        el.classList.add('is-in');
+                    }, 10);
+                    window.setTimeout(function () {
+                        el.classList.remove('is-in');
+                        window.setTimeout(function () {
+                            el.remove();
+                        }, 260);
+                    }, 2000);
+                }
+
+                document.querySelectorAll('[data-cb-copy]').forEach(function (btn) {
+                    btn.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        var value = btn.getAttribute('data-cb-copy') || '';
+                        if (!value) return;
+                        var p = navigator.clipboard && navigator.clipboard.writeText
+                            ? navigator.clipboard.writeText(value)
+                            : Promise.reject();
+                        p.then(function () {
+                            toast('Скопировано: ' + value);
+                        }).catch(function () {
+                            // fallback
+                            try {
+                                var ta = document.createElement('textarea');
+                                ta.value = value;
+                                ta.style.position = 'fixed';
+                                ta.style.left = '-9999px';
+                                document.body.appendChild(ta);
+                                ta.focus();
+                                ta.select();
+                                document.execCommand('copy');
+                                ta.remove();
+                                toast('Скопировано: ' + value);
+                            } catch (_) {}
+                        });
+                    });
+                });
+            })();
+
+            // Owners stepper
+            (function () {
+                document.querySelectorAll('[data-cb-steps]').forEach(function (root) {
+                    var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-step]'));
+                    var panes = Array.prototype.slice.call(root.querySelectorAll('[data-step-pane]'));
+                    if (!tabs.length || !panes.length) return;
+
+                    function activate(step) {
+                        tabs.forEach(function (t) {
+                            var on = t.getAttribute('data-step') === step;
+                            t.classList.toggle('is-active', on);
+                            t.setAttribute('aria-selected', on ? 'true' : 'false');
+                        });
+                        panes.forEach(function (p) {
+                            p.classList.toggle('is-active', p.getAttribute('data-step-pane') === step);
+                        });
+                    }
+
+                    tabs.forEach(function (t) {
+                        t.addEventListener('click', function () {
+                            activate(t.getAttribute('data-step'));
+                        });
+                    });
+                });
+            })();
+
+            // Tabs (About: approach)
+            (function () {
+                document.querySelectorAll('[data-cb-tabs]').forEach(function (root) {
+                    var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-tab]'));
+                    var panes = Array.prototype.slice.call(root.querySelectorAll('[data-pane]'));
+                    if (!tabs.length || !panes.length) return;
+
+                    function activate(id) {
+                        tabs.forEach(function (t) {
+                            var on = t.getAttribute('data-tab') === id;
+                            t.classList.toggle('is-active', on);
+                            t.setAttribute('aria-selected', on ? 'true' : 'false');
+                        });
+                        panes.forEach(function (p) {
+                            p.classList.toggle('is-active', p.getAttribute('data-pane') === id);
+                        });
+                    }
+
+                    tabs.forEach(function (t) {
+                        t.addEventListener('click', function () {
+                            activate(t.getAttribute('data-tab'));
+                        });
+                    });
+                });
+            })();
+
+            // Count-up metrics (About)
+            (function () {
+                var els = Array.prototype.slice.call(document.querySelectorAll('[data-cb-count]'));
+                if (!els.length) return;
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    els.forEach(function (el) {
+                        el.textContent = el.getAttribute('data-cb-count') || el.textContent;
+                    });
+                    return;
+                }
+
+                function animate(el) {
+                    if (el.__cb_counted) return;
+                    el.__cb_counted = true;
+                    var target = parseFloat(el.getAttribute('data-cb-count') || '0');
+                    var start = 0;
+                    var dur = 900;
+                    var t0 = performance.now();
+                    function step(now) {
+                        var p = Math.min(1, (now - t0) / dur);
+                        // easeOutCubic
+                        var e = 1 - Math.pow(1 - p, 3);
+                        var v = start + (target - start) * e;
+                        el.textContent = String(Math.round(v));
+                        if (p < 1) requestAnimationFrame(step);
+                    }
+                    requestAnimationFrame(step);
+                }
+
+                if (!('IntersectionObserver' in window)) {
+                    els.forEach(animate);
+                    return;
+                }
+
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) animate(e.target);
+                    });
+                }, { threshold: 0.35 });
+                els.forEach(function (el) { io.observe(el); });
+            })();
+
+            // Ambience (nature sounds) — requires user gesture to start audio
+            (function () {
+                var root = document.querySelector('[data-cb-ambience-root]');
+                if (!root) return;
+                var audio = document.getElementById('cb-ambience-audio');
+                var toggle = root.querySelector('[data-cb-ambience-toggle]');
+                var panel = root.querySelector('[data-cb-ambience-panel]');
+                var select = root.querySelector('[data-cb-ambience-select]');
+                var volume = root.querySelector('[data-cb-ambience-volume]');
+                if (!audio || !toggle || !panel || !select || !volume) return;
+
+                var LS_KEY = 'cb.ambience.v1';
+                var LS_NUDGE = 'cb.ambience.nudge.v1';
+                function safeParse(json) {
+                    try { return JSON.parse(json); } catch (_) { return null; }
+                }
+                function getSelectedSrc() {
+                    var opt = select.options[select.selectedIndex];
+                    return (opt && opt.getAttribute('data-src')) || '';
+                }
+
+                var saved = safeParse(localStorage.getItem(LS_KEY) || '');
+                if (saved && typeof saved === 'object') {
+                    if (typeof saved.sound === 'string') select.value = saved.sound;
+                    if (typeof saved.volume === 'number' && isFinite(saved.volume)) volume.value = String(saved.volume);
+                }
+                audio.volume = Math.max(0, Math.min(1, parseFloat(volume.value || '0.25') || 0.25));
+                audio.src = getSelectedSrc();
+
+                function persist(isPlaying) {
+                    var payload = {
+                        sound: select.value,
+                        volume: Math.max(0, Math.min(1, parseFloat(volume.value || '0.25') || 0.25)),
+                        playing: !!isPlaying
+                    };
+                    try { localStorage.setItem(LS_KEY, JSON.stringify(payload)); } catch (_) {}
+                }
+
+                function setPlayingUI(on) {
+                    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    root.classList.toggle('is-playing', !!on);
+                    toggle.querySelector('i').classList.toggle('fa-music', !on);
+                    toggle.querySelector('i').classList.toggle('fa-pause', !!on);
+                }
+
+                function openPanel(open) {
+                    panel.hidden = !open;
+                    root.classList.toggle('is-open', !!open);
+                }
+
+                function dismissNudge() {
+                    root.classList.remove('has-nudge');
+                    try { localStorage.setItem(LS_NUDGE, '1'); } catch (_) {}
+                }
+
+                function stop() {
+                    try { audio.pause(); } catch (_) {}
+                    setPlayingUI(false);
+                    persist(false);
+                }
+
+                function play() {
+                    var src = getSelectedSrc();
+                    if (src && audio.src !== src) audio.src = src;
+                    audio.volume = Math.max(0, Math.min(1, parseFloat(volume.value || '0.25') || 0.25));
+
+                    var p = audio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(function () {
+                            setPlayingUI(true);
+                            persist(true);
+                        }).catch(function () {
+                            // Autoplay restrictions or missing file — keep UI off.
+                            setPlayingUI(false);
+                            persist(false);
+                        });
+                    } else {
+                        setPlayingUI(!audio.paused);
+                        persist(!audio.paused);
+                    }
+                }
+
+                toggle.addEventListener('click', function () {
+                    dismissNudge();
+                    var isOpen = root.classList.contains('is-open');
+                    openPanel(!isOpen);
+                    // If user pressed toggle while already playing — treat as stop.
+                    if (root.classList.contains('is-playing')) {
+                        stop();
+                    } else {
+                        play();
+                    }
+                });
+
+                select.addEventListener('change', function () {
+                    audio.src = getSelectedSrc();
+                    persist(root.classList.contains('is-playing'));
+                    if (root.classList.contains('is-playing')) play();
+                });
+
+                volume.addEventListener('input', function () {
+                    audio.volume = Math.max(0, Math.min(1, parseFloat(volume.value || '0.25') || 0.25));
+                    persist(root.classList.contains('is-playing'));
+                });
+
+                // Click outside closes panel (doesn't stop audio)
+                document.addEventListener('click', function (e) {
+                    if (!root.classList.contains('is-open')) return;
+                    if (root.contains(e.target)) return;
+                    openPanel(false);
+                });
+
+                // Restore “playing” only if user already interacted in past sessions:
+                // browsers still may block; we try silently.
+                if (saved && saved.playing) {
+                    play();
+                } else {
+                    setPlayingUI(false);
+                }
+
+                // Show hint until first click (persisted)
+                try {
+                    if (!localStorage.getItem(LS_NUDGE)) root.classList.add('has-nudge');
+                } catch (_) {
+                    root.classList.add('has-nudge');
+                }
+            })();
+
+            // Home: featured camps rotator (three cards, changes every 5s)
+            (function () {
+                var root = document.querySelector('[data-cb-featured-rotator]');
+                if (!root) return;
+                var script = document.getElementById('cb-featured-camps');
+                if (!script) return;
+
+                function safeParseJSON(text) {
+                    try { return JSON.parse(text); } catch (_) { return null; }
+                }
+
+                var list = safeParseJSON(script.textContent || '');
+                if (!Array.isArray(list) || list.length < 1) return;
+
+                var slotA = root.querySelector('[data-cb-featured-slot="a"]');
+                var slotB = root.querySelector('[data-cb-featured-slot="b"]');
+                var slotC = root.querySelector('[data-cb-featured-slot="c"]');
+                if (!slotA || !slotB || !slotC) return;
+
+                var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var index = 0;
+
+                function clampText(s) {
+                    return (typeof s === 'string' ? s : '').trim();
+                }
+
+                function renderSlot(el, item, reversed) {
+                    var img = clampText(item.image_url);
+                    var title = clampText(item.name) || 'Объект';
+                    var desc = clampText(item.description);
+                    var price = clampText(item.price);
+                    var rating = clampText(item.rating);
+                    var url = clampText(item.detail_url) || '#';
+
+                    var media = img
+                        ? '<img src="' + img + '" alt="' + title.replace(/"/g, '&quot;') + '">'
+                        : '<div class="cb-camp-card__placeholder" aria-hidden="true" style="height:100%;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-image"></i></div>';
+
+                    el.innerHTML =
+                        (reversed ? '' : '<a class="cb-featured-card__media" href="' + url + '">' + media + '</a>') +
+                        '<div class="cb-featured-card__content">' +
+                        '  <div class="cb-featured-card__kicker">' +
+                        (rating && rating !== '0.0' && rating !== '0'
+                            ? '    <span><i class="fa-solid fa-star" aria-hidden="true" style="color: var(--cb-accent);"></i> <strong>' + rating + '</strong></span>'
+                            : '') +
+                        (price ? '    <span><strong>' + price + '</strong> ₽ / ночь</span>' : '') +
+                        '  </div>' +
+                        '  <h3 class="cb-featured-card__title">' + title + '</h3>' +
+                        (desc ? '  <p class="cb-featured-card__desc">' + desc + '</p>' : '') +
+                        '  <div class="cb-featured-card__actions">' +
+                        '    <a href="' + url + '" class="cb-btn cb-btn--primary cb-btn--ripple">Подробнее</a>' +
+                        '    <a href="' + url + '" class="cb-btn cb-btn--ghost">Забронировать</a>' +
+                        '  </div>' +
+                        '</div>' +
+                        (reversed ? '<a class="cb-featured-card__media" href="' + url + '">' + media + '</a>' : '');
+                }
+
+                function tick() {
+                    if (list.length === 1) {
+                        renderSlot(slotA, list[0], false);
+                        slotB.style.display = 'none';
+                        slotC.style.display = 'none';
+                        return;
+                    }
+
+                    var a = list[index % list.length];
+                    var b = list[(index + 1) % list.length];
+                    var c = list[(index + 2) % list.length];
+
+                    slotA.classList.add('is-swapping');
+                    slotB.classList.add('is-swapping');
+                    slotC.classList.add('is-swapping');
+                    window.setTimeout(function () {
+                        renderSlot(slotA, a, false);
+                        renderSlot(slotB, b, true);
+                        renderSlot(slotC, c, false);
+                        slotA.classList.remove('is-swapping');
+                        slotB.classList.remove('is-swapping');
+                        slotC.classList.remove('is-swapping');
+                    }, reduceMotion ? 0 : 220);
+
+                    index = (index + 3) % list.length;
+                }
+
+                tick();
+                if (reduceMotion) return;
+                var timer = window.setInterval(tick, 5000);
+
+                // Pause when user interacts
+                root.addEventListener('mouseenter', function () { if (timer) { clearInterval(timer); timer = null; } });
+                root.addEventListener('mouseleave', function () { if (!timer) timer = window.setInterval(tick, 5000); });
+                root.addEventListener('focusin', function () { if (timer) { clearInterval(timer); timer = null; } });
+                root.addEventListener('focusout', function () { if (!timer) timer = window.setInterval(tick, 5000); });
+            })();
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

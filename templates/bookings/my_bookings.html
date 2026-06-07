@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои бронирования — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-container cb-animate-in cb-my-bookings-page cb-ambient">
+    <div class="cb-panel cb-hover-lift" data-cb-reveal="zoom" style="margin-bottom:1rem;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div>
+                <h1 class="cb-h1" style="margin:0 0 0.25rem;font-size:clamp(1.5rem,4vw,2rem);">Мои бронирования</h1>
+                <p class="cb-muted" style="margin:0;">Все ваши поездки и статусы — в одном месте.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <a class="cb-btn cb-btn--primary cb-btn--ripple" href="{% url 'map' %}">
+                    <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Найти место
+                </a>
+                <a class="cb-btn cb-btn--ghost" href="{% url 'accounts:profile' %}">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i> В кабинет
+                </a>
+            </div>
+        </div>
+
+        <div class="cb-about-metrics" style="margin-top:1rem;">
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="{{ bookings|length }}">0</div>
+                <div class="cb-about-metric__label">всего броней</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="{{ bookings|length }}">0</div>
+                <div class="cb-about-metric__label">активных/всех</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="0">0</div>
+                <div class="cb-about-metric__label">к оплате</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="0">0</div>
+                <div class="cb-about-metric__label">отменено</div>
+            </div>
+        </div>
+
+        <div class="cb-about-tabs" data-cb-reveal style="margin-top:1rem;">
+            <div class="cb-about-tabs__tablist" role="tablist" aria-label="Фильтры бронирований">
+                <button class="cb-about-tabs__tab is-active" type="button" role="tab" aria-selected="true" data-cb-booking-filter="all">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Все
+                </button>
+                <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-cb-booking-filter="active">
+                    <i class="fa-solid fa-bolt" aria-hidden="true"></i> Активные
+                </button>
+                <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-cb-booking-filter="awaiting">
+                    <i class="fa-solid fa-credit-card" aria-hidden="true"></i> К оплате
+                </button>
+                <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-cb-booking-filter="canceled">
+                    <i class="fa-solid fa-ban" aria-hidden="true"></i> Отменённые
+                </button>
+            </div>
+            <div class="cb-about-tabs__panes">
+                <div class="cb-form-group" style="margin:0;">
+                    <label class="cb-label" for="cb-bookings-search">Поиск по названию</label>
+                    <input id="cb-bookings-search" type="search" class="cb-filter-search" placeholder="Например: Абрау, Мезмай…">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not bookings %}
+    <p class="cb-muted">У вас пока нет бронирований.</p>
+    <a href="{% url 'map' %}" class="cb-link-inline" style="display:inline-block;margin-top:1rem;">На карту</a>
+    {% else %}
+    <ul id="cb-bookings-list" style="list-style:none;margin:0;padding:0;" data-cb-reveal>
+        {% for b in bookings %}
+        <li
+            class="cb-booking-row cb-hover-lift"
+            data-booking-name="{{ b.camp.name|lower }}"
+            data-booking-status="{{ b.status }}"
+            data-payment-status="{{ b.payment_status }}"
+        >
+            {% with img=b.camp.images.first %}
+            {% if img %}
+            <img src="{{ img.image.url }}" alt="" class="cb-booking-row__thumb">
+            {% else %}
+            <div class="cb-booking-row__thumb" style="display:flex;align-items:center;justify-content:center;background:rgba(97,120,145,0.25);">
+                <i class="fa-solid fa-campground" style="font-size:1.5rem;color:var(--cb-text-secondary);" aria-hidden="true"></i>
+            </div>
+            {% endif %}
+            {% endwith %}
+            <div class="cb-booking-row__body">
+                <a href="{% url 'camps:detail' b.camp.pk %}" class="cb-h3" style="font-size:1.15rem;text-decoration:none;color:var(--cb-text-on-card);display:inline-block;">
+                    {{ b.camp.name }}
+                </a>
+                <p class="cb-muted" style="font-size:0.875rem;margin:0.35rem 0;">
+                    <span class="cb-mono">{{ b.check_in_date|date:"d.m.Y" }}</span> — <span class="cb-mono">{{ b.check_out_date|date:"d.m.Y" }}</span>
+                </p>
+                <p style="margin:0.25rem 0 0.5rem;display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
+                    <span class="cb-badge {% if b.status == 'confirmed' %}cb-badge--confirmed{% elif b.status == 'pending' %}cb-badge--pending{% elif b.status == 'canceled' %}cb-badge--canceled{% else %}cb-badge--completed{% endif %}">
+                        {{ b.get_status_display }}
+                    </span>
+                    <span class="cb-badge {% if b.payment_status == 'paid' %}cb-badge--paid{% elif b.payment_status == 'awaiting' %}cb-badge--pending{% else %}cb-badge--completed{% endif %}">
+                        {{ b.get_payment_status_display }}
+                    </span>
+                </p>
+                {% if b.extra_lines.all %}
+                <p class="cb-muted" style="font-size:0.75rem;margin:0 0 0.35rem;color:var(--cb-text-secondary);">
+                    Доп. услуг: {{ b.extra_lines.count }} · {{ b.extras_total }} ₽
+                </p>
+                {% endif %}
+                <p class="cb-mono" style="margin:0;font-size:1.125rem;font-weight:500;color:var(--cb-accent);">{{ b.total_price }} ₽</p>
+                <a href="{% url 'bookings:detail' b.pk %}" class="cb-link-inline" style="display:inline-block;margin-top:0.5rem;font-size:0.8125rem;">Подробнее</a>
+            </div>
+            {% if b.status == 'pending' or b.status == 'confirmed' %}
+            <div class="cb-booking-row__actions">
+                {% if b.payment_status == 'awaiting' and b.payment_method == 'demo_online' %}
+                <a href="{% url 'bookings:payment' b.pk %}" class="cb-btn cb-btn--primary cb-btn--sm" style="text-align:center;text-decoration:none;">Оплатить</a>
+                {% endif %}
+            <form method="post" action="{% url 'bookings:cancel' b.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="cb-btn cb-btn--outline-danger cb-btn--sm">Отменить</button>
+            </form>
+            </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var list = document.getElementById('cb-bookings-list');
+        if (!list) return;
+        var search = document.getElementById('cb-bookings-search');
+        var filterBtns = Array.prototype.slice.call(document.querySelectorAll('[data-cb-booking-filter]'));
+        var activeFilter = 'all';
+
+        function norm(s) {
+            return (s || '').toString().toLowerCase().trim();
+        }
+
+        function isActiveStatus(st) {
+            return st === 'pending' || st === 'confirmed';
+        }
+
+        function apply() {
+            var q = search ? norm(search.value) : '';
+            var items = Array.prototype.slice.call(list.querySelectorAll('li[data-booking-status]'));
+            var counts = { total: 0, active: 0, awaiting: 0, canceled: 0 };
+
+            items.forEach(function (li) {
+                var name = norm(li.getAttribute('data-booking-name'));
+                var st = li.getAttribute('data-booking-status') || '';
+                var pay = li.getAttribute('data-payment-status') || '';
+                var ok = true;
+
+                counts.total += 1;
+                if (isActiveStatus(st)) counts.active += 1;
+                if (pay === 'awaiting') counts.awaiting += 1;
+                if (st === 'canceled') counts.canceled += 1;
+
+                if (q && name.indexOf(q) === -1) ok = false;
+                if (activeFilter === 'active' && !isActiveStatus(st)) ok = false;
+                if (activeFilter === 'awaiting' && pay !== 'awaiting') ok = false;
+                if (activeFilter === 'canceled' && st !== 'canceled') ok = false;
+
+                li.style.display = ok ? '' : 'none';
+            });
+
+            // Update metrics (if present)
+            var cards = document.querySelectorAll('.cb-about-metric__value[data-cb-count]');
+            if (cards.length >= 4) {
+                cards[0].setAttribute('data-cb-count', String(counts.total));
+                cards[1].setAttribute('data-cb-count', String(counts.active));
+                cards[2].setAttribute('data-cb-count', String(counts.awaiting));
+                cards[3].setAttribute('data-cb-count', String(counts.canceled));
+            }
+        }
+
+        filterBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                activeFilter = btn.getAttribute('data-cb-booking-filter') || 'all';
+                filterBtns.forEach(function (b) {
+                    b.classList.toggle('is-active', b === btn);
+                    b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+                });
+                apply();
+            });
+        });
+
+        if (search) {
+            search.addEventListener('input', apply);
+        }
+
+        apply();
+    })();
+</script>
+{% endblock %}

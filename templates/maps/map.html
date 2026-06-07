@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Карта кемпингов — Астория{% endblock %}
+
+{% block body_class %}cb-map-page-body{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<script id="map-page-config" type="application/json">{{ page_config_json|safe }}</script>
+
+<section class="cb-map2-hero cb-ambient" aria-label="Карта кемпингов">
+    <div class="cb-container cb-map2-hero__inner">
+        <a href="{% url 'home' %}" class="cb-back-link cb-map2-back">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Назад к каталогу
+        </a>
+        <div class="cb-map2-title-row">
+            <div>
+                <h1 class="cb-map2-title">Карта площадок</h1>
+                <p class="cb-muted cb-map2-subtitle">Фильтры, список и метки на карте синхронизированы.</p>
+            </div>
+            <a href="#filters" class="cb-btn cb-btn--ghost cb-map2-jump" aria-label="Перейти к фильтрам">
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Фильтры
+            </a>
+        </div>
+    </div>
+
+    <div id="map-home-root" class="cb-map2">
+        <section class="cb-map2-map" aria-label="Карта">
+            <div id="map-skeleton" class="map-skeleton-overlay cb-hidden" aria-hidden="true">
+                <span class="map-skeleton-pin" style="left: 22%; top: 38%;"></span>
+                <span class="map-skeleton-pin" style="left: 55%; top: 52%;"></span>
+                <span class="map-skeleton-pin" style="left: 70%; top: 30%;"></span>
+            </div>
+            <div id="map" class="cb-map2-map__canvas"></div>
+        </section>
+
+        <aside class="cb-map2-side" aria-label="Фильтры и список" id="filters">
+            <div class="cb-map2-side__inner">
+                <div class="cb-map2-panel cb-map2-panel--filters">
+                    <div class="cb-map2-panel__head">
+                        <div class="cb-subhead">Фильтры</div>
+                        <button type="button" id="filter-apply" class="cb-btn cb-btn--primary cb-btn--ripple cb-map2-apply">
+                            Применить
+                        </button>
+                    </div>
+
+                    <form id="filter-form" class="cb-form-stack">
+                        <div class="cb-form-group">
+                            <label for="filter-search" class="cb-label">Поиск по названию</label>
+                            <input type="search" name="search" id="filter-search" class="cb-filter-search" placeholder="Название кемпинга…">
+                        </div>
+
+                        <div class="cb-form-group">
+                            <span class="cb-subhead" style="display:block;margin-bottom:0.6rem;">Тип размещения</span>
+                            <div class="cb-chip-row">
+                                {% for ct in camp_types %}
+                                <label class="cb-chip">
+                                    <input type="checkbox" name="camp_type" value="{{ ct.value }}">
+                                    <span>{{ ct.label }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="cb-form-group">
+                            <span class="cb-subhead" style="display:block;margin-bottom:0.6rem;">Удобства</span>
+                            <div class="cb-chip-row">
+                                {% for a in amenities %}
+                                <label class="cb-chip">
+                                    <input type="checkbox" name="amenities" value="{{ a.id }}">
+                                    {% if a.icon %}<i class="{{ a.icon }}" aria-hidden="true"></i>{% endif %}
+                                    <span>{{ a.name }}</span>
+                                </label>
+                                {% empty %}
+                                <p class="cb-muted" style="font-size:0.8125rem;margin:0.35rem 0 0;">Нет удобств в базе</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="cb-form-group">
+                            <span class="cb-subhead" style="display:block;margin-bottom:0.6rem;">Цена за ночь</span>
+                            <div class="cb-range-row">
+                                <label for="price_min">от</label>
+                                <input type="range" id="price_min" min="{{ price_min_default|floatformat:'0u' }}" max="{{ price_max_default|floatformat:'0u' }}" step="1" value="{{ price_min_default|floatformat:'0u' }}">
+                                <span id="price_min_label" class="cb-range-val">{{ price_min_default|floatformat:'0u' }}</span>
+                            </div>
+                            <div class="cb-range-row">
+                                <label for="price_max">до</label>
+                                <input type="range" id="price_max" min="{{ price_min_default|floatformat:'0u' }}" max="{{ price_max_default|floatformat:'0u' }}" step="1" value="{{ price_max_default|floatformat:'0u' }}">
+                                <span id="price_max_label" class="cb-range-val">{{ price_max_default|floatformat:'0u' }}</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <section class="cb-map2-results" aria-label="Список объектов">
+            <div class="cb-map2-panel cb-map2-panel--results">
+                <div class="cb-map2-results__head">
+                    <div class="cb-map2-results__meta">
+                        <span class="cb-subhead">Объекты</span>
+                        <span class="cb-map2-results__count cb-mono"><span id="list-meta-count">0</span></span>
+                        <span class="cb-muted cb-map2-results__count-label">найдено</span>
+                        <span id="list-meta-page" class="cb-muted cb-map2-results__page"></span>
+                    </div>
+                    <div id="list-load-error" class="cb-text-error cb-hidden cb-map2-results__error"></div>
+                </div>
+
+                <div id="camp-list-scroll" class="cb-map2-results__list">
+                    <div id="camp-list-skeleton" class="cb-camp-list cb-hidden" aria-hidden="true">
+                        {% for _ in "123" %}
+                        <div class="camp-card-skeleton">
+                            <div class="sk-img"></div>
+                            <div class="sk-body">
+                                <div class="sk-line medium"></div>
+                                <div class="sk-line short"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div id="camp-list" class="cb-camp-list cb-camp-list--grid cb-camp-list--grid-3"></div>
+                    <div id="camp-list-empty" class="cb-empty-state cb-hidden">Ничего не найдено</div>
+                </div>
+
+                <div class="cb-map2-results__footer">
+                    <button type="button" id="load-more" class="cb-btn cb-btn--ghost cb-btn--block cb-hidden">
+                        Загрузить ещё
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/maps_home.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'owner/base.html' %}
+{% load static %}
+
+{% block title %}Календарь — Астория{% endblock %}
+
+{% block owner_content %}
+<h1 class="cb-h1">Календарь занятости</h1>
+
+{% if not camp %}
+<p class="cb-muted" style="margin-bottom:1rem;">Сначала добавьте объект, чтобы настроить календарь.</p>
+<a href="{% url 'owner:camp_create' %}" class="cb-btn cb-btn--primary cb-btn--ripple">Добавить объект</a>
+{% else %}
+
+<form method="get" action="" style="margin-bottom:1.5rem;display:flex;flex-wrap:wrap;align-items:flex-end;gap:0.75rem;">
+    <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <div class="cb-form-group" style="margin:0;">
+        <label for="cal-camp-select" class="cb-label">Объект</label>
+        <select name="camp" id="cal-camp-select" class="cb-input" style="min-width:12rem;" onchange="this.form.submit()">
+            {% for c in camps %}
+            <option value="{{ c.pk }}" {% if c.pk == camp.pk %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;max-width:48rem;">
+    <a href="{% url 'owner:calendar' %}?camp={{ camp.pk }}&year={{ prev_year }}&month={{ prev_month }}" class="cb-link-inline" style="font-size:0.875rem;">← Предыдущий</a>
+    <h2 class="cb-h3" style="margin:0;">{{ month }}/{{ year }}</h2>
+    <a href="{% url 'owner:calendar' %}?camp={{ camp.pk }}&year={{ next_year }}&month={{ next_month }}" class="cb-link-inline" style="font-size:0.875rem;">Следующий →</a>
+</div>
+
+<p class="cb-muted" style="font-size:0.75rem;margin-bottom:0.75rem;max-width:48rem;">
+    Легенда:
+    <span style="display:inline-block;width:0.65rem;height:0.65rem;border-radius:2px;background:rgba(111,77,56,0.45);vertical-align:middle;margin:0 0.2rem 0 0.35rem;"></span> бронь
+    <span style="display:inline-block;width:0.65rem;height:0.65rem;border-radius:2px;background:rgba(99,32,36,0.45);vertical-align:middle;margin:0 0.2rem 0 0.75rem;"></span> блокировка
+    <span style="display:inline-block;width:0.65rem;height:0.65rem;border-radius:2px;box-shadow:0 0 0 2px var(--cb-card);background:rgba(213,184,147,0.4);vertical-align:middle;margin:0 0.2rem 0 0.75rem;"></span> особая цена
+</p>
+
+<div
+    id="owner-calendar-root"
+    class="cb-owner-cal-root"
+    data-camp-id="{{ camp.pk }}"
+    data-api-url="{% url 'owner:calendar_api' camp.pk %}"
+    data-day-url="{% url 'owner:calendar_day' camp.pk %}"
+    data-year="{{ year }}"
+    data-month="{{ month }}"
+    data-csrf="{{ csrf_token }}"
+></div>
+
+<div id="owner-cal-panel" class="cb-owner-cal-panel cb-hidden">
+    <p style="margin:0 0 0.5rem;font-family:var(--cb-font-ui);font-weight:600;color:var(--cb-text-on-dark);">Дата: <span id="owner-cal-selected-date" class="cb-mono">—</span></p>
+    <p class="cb-muted" style="font-size:0.75rem;margin:0 0 1rem;">Клик по дате — заблокировать / снять блокировку.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+        <button type="button" id="owner-cal-toggle" class="cb-btn cb-btn--primary cb-btn--sm cb-btn--ripple">Блок / разблок</button>
+    </div>
+    <div style="border-top:1px solid var(--cb-border);padding-top:1rem;">
+        <label class="cb-label" for="owner-cal-price">Особая цена (₽ за ночь)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <input type="number" id="owner-cal-price" step="0.01" min="0" class="cb-filter-search" style="max-width:10rem;margin:0;" placeholder="5000">
+            <button type="button" id="owner-cal-set-price" class="cb-btn cb-btn--primary cb-btn--sm cb-btn--ripple">Сохранить цену</button>
+            <button type="button" id="owner-cal-clear-price" class="cb-btn cb-btn--ghost cb-btn--sm">Сбросить цену</button>
+        </div>
+    </div>
+    <p id="owner-cal-msg" class="cb-text-error" style="font-size:0.875rem;margin:0.75rem 0 0;min-height:1.25rem;"></p>
+</div>
+
+<script src="{% static 'js/owner_calendar.js' %}"></script>
+{% endif %}
+{% endblock %}

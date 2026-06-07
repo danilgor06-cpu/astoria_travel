@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Бронь #{{ booking.pk }} — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-page-narrow cb-animate-in">
+    {% if request.user == booking.user %}
+    <a href="{% url 'bookings:my_bookings' %}" class="cb-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Мои бронирования
+    </a>
+    {% else %}
+    <a href="{% url 'owner:bookings_list' %}" class="cb-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Бронирования (кабинет)
+    </a>
+    {% endif %}
+
+    <div class="cb-panel">
+        <h1 class="cb-h2 cb-text-on-card" style="margin-top:0;">Бронь #{{ booking.pk }}</h1>
+        <p class="cb-muted" style="margin-bottom:1rem;">
+            <a href="{% url 'camps:detail' booking.camp.pk %}" style="color:var(--cb-brand);text-decoration:none;">{{ booking.camp.name }}</a>
+        </p>
+        <p class="cb-muted" style="font-size:0.875rem;margin:0;">
+            <span class="cb-mono">{{ booking.check_in_date|date:"d.m.Y" }}</span> — <span class="cb-mono">{{ booking.check_out_date|date:"d.m.Y" }}</span>
+        </p>
+        <p class="cb-badge-row">
+            <span class="cb-badge {% if booking.status == 'confirmed' %}cb-badge--confirmed{% elif booking.status == 'pending' %}cb-badge--pending{% elif booking.status == 'canceled' %}cb-badge--canceled{% else %}cb-badge--completed{% endif %}">
+                {{ booking.get_status_display }}
+            </span>
+            <span class="cb-badge {% if booking.payment_status == 'paid' %}cb-badge--paid{% elif booking.payment_status == 'awaiting' %}cb-badge--pending{% else %}cb-badge--completed{% endif %}">
+                {{ booking.get_payment_status_display }}
+            </span>
+        </p>
+
+        {% if request.user == booking.user and booking.status != 'canceled' and booking.status != 'completed' %}
+        <div class="cb-booking-manager-notice" role="status">
+            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+            <div>
+                <strong>Свяжемся с вами</strong>
+                <p>
+                    Менеджер площадки свяжется с вами по телефону или e-mail из брони,
+                    чтобы уточнить детали заезда, оплату и пожелания. Обычно в течение рабочего дня
+                    после оформления или подтверждения брони.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if request.user == booking.camp.owner %}
+        <div style="margin-top:1rem;padding:0.75rem;border-radius:var(--cb-radius-sm);background:rgba(37,52,79,0.06);border:1px solid var(--cb-border);font-size:0.875rem;">
+            <strong style="color:var(--cb-text-on-card);">Гость:</strong> {{ booking.full_name }}<br>
+            <span class="cb-muted" style="color:var(--cb-text-secondary);">{{ booking.email }}</span> · <span class="cb-mono">{{ booking.phone }}</span>
+        </div>
+        {% endif %}
+
+        <h2 class="cb-h3 cb-text-on-card" style="margin:1.5rem 0 0.75rem;font-size:1rem;">Суммы</h2>
+        <ul style="list-style:none;margin:0;padding:0;font-size:0.875rem;color:var(--cb-text-on-card);">
+            <li style="display:flex;justify-content:space-between;gap:1rem;padding:0.35rem 0;border-bottom:1px solid var(--cb-border);">
+                <span class="cb-muted" style="color:var(--cb-text-secondary);">Проживание</span>
+                <span class="cb-mono">{{ booking.accommodation_total }} ₽</span>
+            </li>
+            <li style="display:flex;justify-content:space-between;gap:1rem;padding:0.35rem 0;border-bottom:1px solid var(--cb-border);">
+                <span class="cb-muted" style="color:var(--cb-text-secondary);">Доп. услуги</span>
+                <span class="cb-mono">{{ booking.extras_total }} ₽</span>
+            </li>
+            <li style="display:flex;justify-content:space-between;gap:1rem;padding:0.5rem 0 0;font-weight:600;">
+                <span>Итого</span>
+                <span class="cb-mono" style="color:var(--cb-accent);">{{ booking.total_price }} ₽</span>
+            </li>
+        </ul>
+
+        <h2 class="cb-h3 cb-text-on-card" style="margin:1.5rem 0 0.75rem;font-size:1rem;">Дополнительные услуги</h2>
+        {% if booking.extra_lines.all %}
+        <ul style="list-style:none;margin:0;padding:0;">
+            {% for line in booking.extra_lines.all %}
+            <li class="cb-booking-extra-line">
+                <span><strong>{{ line.name }}</strong><span class="cb-muted" style="color:var(--cb-text-secondary);"> ×{{ line.quantity }}</span></span>
+                <span class="cb-booking-extra-line__price">{{ line.line_total }} ₽</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="cb-muted" style="font-size:0.875rem;">Дополнительные услуги не выбраны.</p>
+        {% endif %}
+
+        <h2 class="cb-h3 cb-text-on-card" style="margin:1.5rem 0 0.75rem;font-size:1rem;">Оплата</h2>
+        <p style="font-size:0.875rem;color:var(--cb-text-on-card);margin:0;">
+            Способ: <strong>{{ booking.get_payment_method_display }}</strong>
+            {% if booking.paid_at %}
+            <br><span class="cb-muted" style="color:var(--cb-text-secondary);">Оплачено: {{ booking.paid_at|date:"d.m.Y H:i" }}</span>
+            {% endif %}
+            {% if booking.payment_external_id %}
+            <br><span class="cb-muted" style="color:var(--cb-text-secondary);font-size:0.75rem;">Ссылка/ID: {{ booking.payment_external_id }}</span>
+            {% endif %}
+        </p>
+        {% if booking.user == request.user and booking.payment_status == 'awaiting' and booking.payment_method == 'demo_online' %}
+        <a href="{% url 'bookings:payment' booking.pk %}" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block" style="margin-top:1rem;text-decoration:none;text-align:center;">Перейти к оплате</a>
+        {% endif %}
+
+        {% if can_review_camp %}
+        <a href="{% url 'camps:detail' booking.camp.pk %}#camp-reviews" class="cb-btn cb-btn--ghost cb-btn--ripple cb-btn--block" style="margin-top:1rem;text-decoration:none;text-align:center;">
+            <i class="fa-solid fa-star" aria-hidden="true"></i> Оставить отзыв
+        </a>
+        {% endif %}
+
+        {% if booking.comment %}
+        <h2 class="cb-h3 cb-text-on-card" style="margin:1.5rem 0 0.75rem;font-size:1rem;">Комментарий</h2>
+        <p style="font-size:0.875rem;color:var(--cb-text-secondary);white-space:pre-wrap;">{{ booking.comment }}</p>
+        {% endif %}
+
+        {% if request.user == booking.user %}
+        {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+        <form method="post" action="{% url 'bookings:cancel' booking.pk %}" style="margin-top:1.5rem;">
+            {% csrf_token %}
+            <button type="submit" class="cb-btn cb-btn--outline-danger cb-btn--sm">Отменить бронирование</button>
+        </form>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

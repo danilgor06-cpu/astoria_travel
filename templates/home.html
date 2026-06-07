@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Астория — каталог кемпингов и глэмпингов{% endblock %}
+
+{% block body_class %}cb-home-page{% endblock %}
+
+{% block content %}
+<div class="cb-home cb-animate-in">
+    <section class="cb-home-hero cb-hero-glass" aria-label="Приветственный блок">
+        <div class="cb-hero-glass__bg" aria-hidden="true"></div>
+        <div class="cb-hero-glass__scrim" aria-hidden="true"></div>
+        <div class="cb-hero-glass__wrap cb-container">
+            <div class="cb-hero-glass__panel cb-home-hero__panel">
+                <p class="cb-hero-glass__eyebrow cb-hero-brand" aria-label="ASTORIA TRAVEL">
+                    <span class="cb-hero-brand__word">ASTORIA</span>
+                    <img
+                        class="cb-hero-brand__mark"
+                        src="{% static 'images/logo-no-text.png' %}"
+                        alt=""
+                        width="18"
+                        height="18"
+                        decoding="async"
+                        loading="eager"
+                        onerror="this.style.display='none'"
+                    >
+                    <span class="cb-hero-brand__word">TRAVEL</span>
+                </p>
+                <h1 class="cb-hero-glass__title">
+                    <span class="cb-type-in">Живи ближе к природе.</span><br>
+                    <span class="cb-home-hero__accent">Найди место, где хочется остаться.</span>
+                </h1>
+                <p class="cb-hero-glass__lead">
+                    Карта, фильтры и бронирования — в одном сервисе. Под палатку, глэмпинг или автодом.
+                </p>
+                <div class="cb-hero-glass__actions">
+                    <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple">
+                        <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Открыть карту
+                    </a>
+                    <a href="#catalog-heading" class="cb-btn cb-btn--hero-secondary cb-btn--ripple">Смотреть объекты</a>
+                </div>
+
+                <div style="height:0.25rem;"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cb-home-intro cb-container">
+        <div class="cb-home-intro__inner">
+            <div>
+                <h1 class="cb-h1" style="margin-bottom:0.5rem;">Каталог площадок</h1>
+                <p class="cb-home-intro__lead">
+                    Выберите объект из списка или откройте <strong>карту</strong>, чтобы искать по региону и фильтрам.
+                </p>
+            </div>
+            <div class="cb-home-intro__actions">
+                <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple">
+                    <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Открыть карту
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="cb-container cb-home-catalog" aria-labelledby="catalog-heading">
+        <div style="display:flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <h2 id="catalog-heading" class="cb-home-section-title" style="margin-bottom:0;">Объекты</h2>
+            <a href="{% url 'catalog' %}" class="cb-btn cb-btn--ghost" style="min-height: 40px;">
+                Смотреть все
+            </a>
+        </div>
+        {% if camps %}
+        <div class="cb-camps-marquee" role="region" aria-label="Витрина объектов">
+            <div class="cb-camps-marquee__viewport" tabindex="0">
+                <div class="cb-camps-marquee__track" aria-hidden="true">
+                    {% for camp in camps %}
+                    <div class="cb-camps-marquee__item">{% include 'includes/camp_card.html' with camp=camp only %}</div>
+                    {% endfor %}
+                    {% for camp in camps %}
+                    <div class="cb-camps-marquee__item">{% include 'includes/camp_card.html' with camp=camp only %}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <p class="cb-muted" style="margin: 0.65rem 0 0; font-size: 0.875rem;">
+                Наведите курсор, чтобы поставить на паузу. На телефоне — свайпайте.
+            </p>
+        </div>
+
+        <script id="cb-featured-camps" type="application/json">
+        [
+            {% for camp in camps|slice:":6" %}
+            {
+                "name": "{{ camp.name|escapejs }}",
+                "description": "{{ camp.description|striptags|truncatechars:170|escapejs }}",
+                "price": "{{ camp.price_per_night|floatformat:0 }}",
+                "rating": "{{ camp.rating|floatformat:1 }}",
+                "detail_url": "{% url 'camps:detail' camp.pk %}",
+                "image_url": "{% with img=camp.images.first %}{% if img and img.image %}{{ img.image.url }}{% endif %}{% endwith %}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+        </script>
+
+        <section class="cb-featured-rotator" aria-label="Подборка объектов" data-cb-featured-rotator>
+            <article class="cb-featured-card" data-cb-featured-slot="a"></article>
+            <article class="cb-featured-card cb-featured-card--reverse" data-cb-featured-slot="b"></article>
+            <article class="cb-featured-card" data-cb-featured-slot="c"></article>
+        </section>
+        {% else %}
+        <p class="cb-empty-state">Пока нет площадок в каталоге.</p>
+        {% endif %}
+    </section>
+
+    <section class="cb-home-news cb-container" aria-labelledby="news-heading">
+        <h2 id="news-heading" class="cb-home-section-title">Новости</h2>
+        {% if news_list %}
+        <ul class="cb-news-grid">
+            {% for item in news_list %}
+            <li>
+                <article class="cb-news-card">
+                    <time class="cb-news-card__time" datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"d.m.Y" }}</time>
+                    <h3 class="cb-news-card__title"><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+                    {% if item.excerpt %}
+                    <p class="cb-news-card__excerpt">{{ item.excerpt }}</p>
+                    {% endif %}
+                </article>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="cb-muted">Пока нет опубликованных новостей — загляните позже.</p>
+        {% endif %}
+    </section>
+
+    {% include 'includes/sections/how_it_works_section.html' %}
+    {% include 'includes/sections/for_owners_section.html' %}
+    {% include 'includes/sections/contacts_section.html' %}
+    {% include 'includes/sections/faq_section.html' %}
+</div>
+{% endblock %}

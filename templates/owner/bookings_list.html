@@ -1,0 +1,75 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}Бронирования — Астория{% endblock %}
+
+{% block owner_content %}
+<h1 class="cb-h1">Бронирования</h1>
+
+{% if not bookings %}
+<p class="cb-muted">Пока нет бронирований.</p>
+{% else %}
+<div class="cb-table-wrap">
+    <table class="cb-table">
+        <thead>
+            <tr>
+                <th>Объект</th>
+                <th>Гость</th>
+                <th>Даты</th>
+                <th>Сумма</th>
+                <th>Доп.</th>
+                <th>Оплата</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td><a href="{% url 'camps:detail' b.camp.pk %}">{{ b.camp.name }}</a></td>
+                <td>{{ b.full_name }}<br><span class="cb-muted" style="font-size:0.75rem;color:var(--cb-text-secondary);">{{ b.email }}</span></td>
+                <td class="cb-mono" style="white-space:nowrap;font-size:0.8125rem;">{{ b.check_in_date|date:"d.m.Y" }} — {{ b.check_out_date|date:"d.m.Y" }}</td>
+                <td class="cb-mono">{{ b.total_price }} ₽</td>
+                <td style="font-size:0.8125rem;">
+                    {% if b.extra_lines.count %}
+                    <span class="cb-mono">{{ b.extras_total }} ₽</span>
+                    <br><span class="cb-muted" style="font-size:0.7rem;color:var(--cb-text-secondary);">{{ b.extra_lines.count }} поз.</span>
+                    {% else %}
+                    <span class="cb-muted" style="color:var(--cb-text-secondary);">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="cb-badge {% if b.payment_status == 'paid' %}cb-badge--paid{% elif b.payment_status == 'awaiting' %}cb-badge--pending{% else %}cb-badge--completed{% endif %}" style="font-size:0.65rem;">
+                        {{ b.get_payment_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <span class="cb-badge {% if b.status == 'confirmed' %}cb-badge--confirmed{% elif b.status == 'pending' %}cb-badge--pending{% elif b.status == 'canceled' %}cb-badge--canceled{% else %}cb-badge--completed{% endif %}">
+                        {{ b.get_status_display }}
+                    </span>
+                </td>
+                <td class="cb-table-actions">
+                    <a href="{% url 'bookings:detail' b.pk %}" class="cb-link-inline" style="font-size:0.75rem;">Детали</a>
+                    {% if b.status == 'pending' %}
+                    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                        <form method="post" action="{% url 'owner:booking_update_status' b.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="confirm">
+                            <button type="submit" class="cb-btn cb-btn--primary cb-btn--sm cb-btn--ripple">Подтвердить</button>
+                        </form>
+                        <form method="post" action="{% url 'owner:booking_update_status' b.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="cb-btn cb-btn--outline-danger cb-btn--sm">Отклонить</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span class="cb-muted" style="font-size:0.75rem;">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+<section id="for-owners" class="cb-container" style="padding:2.25rem 0 0;">
+  <div class="cb-panel cb-hover-lift" data-cb-reveal>
+    <h2 class="cb-h2" style="margin-top:0;">Владельцам площадок</h2>
+    <p class="cb-muted" style="margin-top:-0.25rem;">
+      Разместите кемпинг или глэмпинг на Астории: календарь занятости, заявки и карточка объекта
+      в одном кабинете — меньше хаоса в мессенджерах, больше структуры в бронированиях.
+    </p>
+
+    <div class="cb-owners-steps" style="margin-top:1.25rem;" data-cb-steps>
+      <div class="cb-owners-steps__tabs" role="tablist" aria-label="Как подключиться">
+        <button type="button" class="cb-owners-steps__tab is-active" role="tab" aria-selected="true" data-step="1">
+          <span class="cb-owners-steps__num">1</span> Аккаунт
+        </button>
+        <button type="button" class="cb-owners-steps__tab" role="tab" aria-selected="false" data-step="2">
+          <span class="cb-owners-steps__num">2</span> Данные
+        </button>
+        <button type="button" class="cb-owners-steps__tab" role="tab" aria-selected="false" data-step="3">
+          <span class="cb-owners-steps__num">3</span> Модерация
+        </button>
+        <button type="button" class="cb-owners-steps__tab" role="tab" aria-selected="false" data-step="4">
+          <span class="cb-owners-steps__num">4</span> Управление
+        </button>
+      </div>
+
+      <div class="cb-owners-steps__panes">
+        <div class="cb-owners-steps__pane is-active" role="tabpanel" data-step-pane="1">
+          <div class="cb-owners-steps__pane-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
+          <div>
+            <h3 class="cb-h3" style="margin:0 0 0.35rem;">Создайте аккаунт</h3>
+            <p class="cb-muted" style="margin:0;">Регистрация занимает минуту. После этого вы сможете вести объекты в кабинете владельца.</p>
+          </div>
+        </div>
+
+        <div class="cb-owners-steps__pane" role="tabpanel" data-step-pane="2">
+          <div class="cb-owners-steps__pane-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
+          <div>
+            <h3 class="cb-h3" style="margin:0 0 0.35rem;">Заполните карточку</h3>
+            <p class="cb-muted" style="margin:0;">Фото, удобства, цена и точка на карте — гости видят актуальную информацию до брони.</p>
+          </div>
+        </div>
+
+        <div class="cb-owners-steps__pane" role="tabpanel" data-step-pane="3">
+          <div class="cb-owners-steps__pane-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+          <div>
+            <h3 class="cb-h3" style="margin:0 0 0.35rem;">Подтвердим доступ</h3>
+            <p class="cb-muted" style="margin:0;">Напишите нам через контакты — поможем получить роль владельца и проверим первую карточку.</p>
+          </div>
+        </div>
+
+        <div class="cb-owners-steps__pane" role="tabpanel" data-step-pane="4">
+          <div class="cb-owners-steps__pane-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></div>
+          <div>
+            <h3 class="cb-h3" style="margin:0 0 0.35rem;">Управляйте занятостью</h3>
+            <p class="cb-muted" style="margin:0;">Календарь, заявки и статусы броней — всё структурно, без хаоса в переписке.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cb-owners-steps__cta">
+        <a href="{% url 'accounts:register' %}" class="cb-btn cb-btn--primary cb-btn--ripple">
+          <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Регистрация
+        </a>
+        <a href="{% url 'home' %}#contacts" class="cb-btn cb-btn--ghost">
+          <i class="fa-solid fa-envelope" aria-hidden="true"></i> Написать нам
+        </a>
+      </div>
+    </div>
+
+    <section class="cb-static-section" style="margin-top:1.75rem;margin-bottom:0;">
+      <h3 class="cb-h3" style="margin:0 0 0.75rem;">Как подключиться</h3>
+      <p style="margin:0;color:var(--cb-text-on-card);">
+        Зарегистрируйтесь и обратитесь к нам через форму на странице
+        <a href="{% url 'contacts' %}" class="cb-link-inline">контактов</a>
+        — подскажем, как получить роль владельца и заполнить первый объект.
+      </p>
+    </section>
+  </div>
+</section>

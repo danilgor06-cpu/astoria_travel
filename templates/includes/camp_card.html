@@ -1,0 +1,33 @@
+{% load static %}
+{# Ожидает в контексте объект camp с prefetch images, amenities #}
+<a href="{% url 'camps:detail' camp.pk %}" class="cb-camp-card">
+    <div class="cb-camp-card__media">
+        <div class="cb-camp-card__top">
+            <div class="cb-camp-card__tags" aria-hidden="true">
+                {% for a in camp.amenities.all|slice:":6" %}
+                {% if a.icon %}
+                <span class="cb-amenity-pill" title="{{ a.name }}"><i class="{{ a.icon }}" aria-hidden="true"></i></span>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% if camp.rating %}
+            <div class="cb-camp-card__rating" aria-label="Рейтинг {{ camp.rating }}">
+                <i class="fa-solid fa-star" aria-hidden="true"></i>
+                <span class="cb-mono">{{ camp.rating }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% with img=camp.images.first %}
+        {% if img and img.image %}
+        <img src="{{ img.image.url }}" alt="{{ camp.name }}">
+        {% else %}
+        <div class="cb-camp-card__placeholder" aria-hidden="true"><i class="fa-solid fa-image"></i></div>
+        {% endif %}
+        {% endwith %}
+        <div class="cb-camp-card__overlay">
+            <h3 class="cb-camp-card__title">{{ camp.name }}</h3>
+            <p class="cb-camp-card__price">{{ camp.price_per_night|floatformat:0 }} <span>₽ / ночь</span></p>
+        </div>
+    </div>
+</a>

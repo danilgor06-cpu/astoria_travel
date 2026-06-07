@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Ошибка сервера — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-container cb-animate-in cb-error-page">
+    <div class="cb-error-page__inner">
+        <div class="cb-error-page__icon" aria-hidden="true">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <p class="cb-error-page-num">500</p>
+        <h1 class="cb-h1" style="margin-bottom:0.65rem;">Что-то пошло не так</h1>
+        <p class="cb-muted cb-error-page__lead">
+            Похоже, на сервере произошёл сбой. Попробуйте обновить страницу — мы уже разбираемся.
+        </p>
+        <div class="cb-error-page__actions">
+            <a href="{% url 'home' %}" class="cb-btn cb-btn--primary cb-btn--ripple">На главную</a>
+            <a href="javascript:location.reload()" class="cb-btn cb-btn--ghost">Обновить</a>
+            <a href="{% url 'catalog' %}" class="cb-btn cb-btn--ghost">Каталог</a>
+            <a href="{% url 'map' %}" class="cb-btn cb-btn--ghost">Карта</a>
+        </div>
+        <div class="cb-error-page__meta">
+            <span class="cb-muted">Если ошибка повторяется — напишите нам в</span>
+            <a href="{% url 'home' %}#contacts">контакты</a>.
+        </div>
+    </div>
+</div>
+{% endblock %}

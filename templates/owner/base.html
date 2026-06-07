@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="cb-owner-layout cb-animate-in">
+    <aside class="cb-owner-nav">
+        <p class="cb-owner-nav__label">Владелец</p>
+        <nav class="cb-owner-nav__links" aria-label="Кабинет владельца">
+            <a href="{% url 'owner:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+                <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Дашборд
+            </a>
+            <a href="{% url 'owner:camps_list' %}" class="{% with n=request.resolver_match.url_name %}{% if n == 'camps_list' or n == 'camp_create' or n == 'camp_edit' or n == 'camp_delete' %}is-active{% endif %}{% endwith %}">
+                <i class="fa-solid fa-campground" aria-hidden="true"></i> Объекты
+            </a>
+            <a href="{% url 'owner:bookings_list' %}" class="{% if request.resolver_match.url_name == 'bookings_list' %}is-active{% endif %}">
+                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Бронирования
+            </a>
+            <a href="{% url 'owner:calendar' %}" class="{% if request.resolver_match.url_name == 'calendar' %}is-active{% endif %}">
+                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Календарь
+            </a>
+            <a href="{% url 'map' %}" class="cb-owner-nav__external">
+                <i class="fa-solid fa-map" aria-hidden="true"></i> На карту
+            </a>
+        </nav>
+    </aside>
+    <div class="cb-owner-main">
+        {% block owner_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

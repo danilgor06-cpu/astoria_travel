@@ -1,0 +1,13 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}Удалить объект — Астория{% endblock %}
+
+{% block owner_content %}
+<h1 class="cb-h1">Удалить объект?</h1>
+<p class="cb-muted" style="max-width:36rem;margin-bottom:1.5rem;">«{{ camp.name }}» будет удалён вместе с фото и связанными данными.</p>
+<form method="post" action="" style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+    {% csrf_token %}
+    <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple" style="background:linear-gradient(135deg,var(--cb-brand),var(--cb-brand-hover));">Удалить</button>
+    <a href="{% url 'owner:camps_list' %}" class="cb-btn cb-btn--ghost">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,63 @@
+<section id="contacts" class="cb-container" style="padding:2.25rem 0 0;">
+  <div class="cb-panel cb-hover-lift" data-cb-reveal>
+    <h2 class="cb-h2" style="margin-top:0;">Контакты</h2>
+    <p class="cb-muted" style="margin-top:-0.25rem;">
+      Вопросы по бронированию, сотрудничеству для владельцев площадок или идеям по развитию сервиса — пишите.
+      Мы отвечаем в рабочие дни.
+    </p>
+
+    <div class="cb-contact-actions" style="margin-top:1.25rem;">
+      <div class="cb-contact-card">
+        <div class="cb-contact-card__head">
+          <div class="cb-contact-card__icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></div>
+          <div>
+            <h3 class="cb-h3" style="margin:0 0 0.25rem;">Написать в поддержку</h3>
+            <p class="cb-muted" style="margin:0;font-size:0.875rem;">Ответим обычно в течение 1–2 рабочих дней.</p>
+          </div>
+        </div>
+        <div class="cb-contact-card__body">
+          <div class="cb-contact-email">
+            <a href="mailto:support@campbooking.local" class="cb-link-inline cb-contact-email__link">support@campbooking.local</a>
+            <button
+              type="button"
+              class="cb-btn cb-btn--ghost cb-btn--sm cb-contact-email__copy"
+              data-cb-copy="support@campbooking.local"
+              aria-label="Скопировать email"
+            >
+              <i class="fa-regular fa-copy" aria-hidden="true"></i> Скопировать
+            </button>
+          </div>
+          <p class="cb-muted" style="margin:0.65rem 0 0;font-size:0.8125rem;color:var(--cb-text-on-dark-muted);">
+            Замените адрес на рабочий в настройках проекта.
+          </p>
+        </div>
+      </div>
+
+      <div class="cb-contact-card cb-contact-card--alt">
+        <div class="cb-contact-card__head">
+          <div class="cb-contact-card__icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <h3 class="cb-h3" style="margin:0 0 0.25rem;">Быстрые действия</h3>
+            <p class="cb-muted" style="margin:0;font-size:0.875rem;">Чуть быстрее до нужного раздела.</p>
+          </div>
+        </div>
+        <div class="cb-contact-cta">
+          <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block">
+            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Открыть карту
+          </a>
+          <a href="{% url 'home' %}#for-owners" class="cb-btn cb-btn--ghost cb-btn--block">
+            <i class="fa-solid fa-store" aria-hidden="true"></i> Владельцам
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <section class="cb-static-section" style="margin-top:1.75rem;margin-bottom:0;">
+      <h3 class="cb-h3" style="margin:0 0 0.75rem;">Владельцам</h3>
+      <p style="margin:0;color:var(--cb-text-on-card);">
+        Тема письма: «Подключение площадки». Кратко опишите регион, тип объектов и контакт для связи —
+        так мы быстрее подготовим для вас доступ в кабинет владельца.
+      </p>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}Мои объекты — Астория{% endblock %}
+
+{% block owner_content %}
+<div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;">
+    {% if camps %}
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+        <h1 class="cb-h1" style="margin:0;">Мои объекты</h1>
+        <a href="{% url 'owner:camp_create' %}" class="cb-btn cb-btn--primary cb-btn--ripple">Добавить</a>
+    </div>
+    {% else %}
+    <h1 class="cb-h1" style="margin:0;">Мои объекты</h1>
+    {% endif %}
+</div>
+
+{% if not camps %}
+<p class="cb-muted">У вас пока нет объектов.</p>
+<a href="{% url 'owner:camp_create' %}" class="cb-btn cb-btn--primary cb-btn--ripple" style="margin-top:1rem;display:inline-flex;">Добавить объект</a>
+{% else %}
+<ul style="list-style:none;margin:0;padding:0;">
+    {% for c in camps %}
+    <li class="cb-booking-row">
+        <div class="cb-booking-row__body" style="flex:1;">
+            <a href="{% url 'camps:detail' c.pk %}" class="cb-h3" style="font-size:1.1rem;text-decoration:none;color:var(--cb-text-on-card);">{{ c.name }}</a>
+            <p class="cb-muted" style="font-size:0.875rem;margin:0.35rem 0 0;color:var(--cb-text-secondary);">
+                {{ c.get_camp_type_display }} · <span class="cb-mono">{{ c.price_per_night }} ₽</span>/ночь · активных броней: {{ c.active_bookings }}
+            </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;flex-shrink:0;">
+            <a href="{% url 'owner:camp_edit' c.pk %}" class="cb-btn cb-btn--outline-card cb-btn--sm">Изменить</a>
+            <a href="{% url 'owner:camp_delete' c.pk %}" class="cb-btn cb-btn--outline-danger cb-btn--sm">Удалить</a>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

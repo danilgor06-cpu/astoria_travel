@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-auth">
+    <div class="cb-auth-card">
+        <h1 class="cb-h1" style="font-size:clamp(1.5rem,4vw,2rem);">Создать аккаунт</h1>
+        <p class="cb-muted">Заполните форму для регистрации</p>
+
+        {% include 'includes/form_non_field_errors.html' %}
+
+        <form method="post" action="" class="cb-form-stack">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="cb-form-group">
+                {% if field.name == 'role' %}
+                <span class="cb-label">{{ field.label }}</span>
+                <div class="cb-radio-stack">
+                    {% for sub in field %}
+                    <label>
+                        {{ sub.tag }}
+                        <span>{{ sub.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <label for="{{ field.id_for_label }}" class="cb-label">{{ field.label }}</label>
+                {{ field }}
+                {% endif %}
+                {% if field.errors %}
+                <ul class="cb-errorlist">
+                    {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if field.help_text %}
+                <p class="cb-muted" style="font-size:0.75rem;margin-top:0.35rem;">{{ field.help_text }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block" style="margin-top:0.5rem;">
+                Зарегистрироваться
+            </button>
+        </form>
+
+        <p class="cb-muted" style="margin-top:2rem;text-align:center;font-size:0.875rem;">
+            Уже есть аккаунт?
+            <a href="{% url 'accounts:login' %}" class="cb-link-inline">Войти</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

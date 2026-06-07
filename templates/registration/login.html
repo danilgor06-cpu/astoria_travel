@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-auth">
+    <div class="cb-auth-card">
+        <h1 class="cb-h1" style="font-size:clamp(1.5rem,4vw,2rem);">Вход</h1>
+        <p class="cb-muted">Войдите в личный кабинет</p>
+
+        {% include 'includes/form_non_field_errors.html' %}
+
+        <form method="post" action="" class="cb-form-stack">
+            {% csrf_token %}
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+            {% for field in form %}
+            <div class="cb-form-group">
+                <label for="{{ field.id_for_label }}" class="cb-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <ul class="cb-errorlist">
+                    {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block" style="margin-top:0.5rem;">
+                Войти
+            </button>
+        </form>
+
+        <p class="cb-muted" style="margin-top:2rem;text-align:center;font-size:0.875rem;">
+            Нет аккаунта?
+            <a href="{% url 'accounts:register' %}" class="cb-link-inline">Регистрация</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

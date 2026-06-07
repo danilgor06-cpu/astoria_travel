@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Владельцам — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-static-page cb-animate-in">
+    <h1 class="cb-h1">Владельцам площадок</h1>
+    <p class="cb-static-lead">
+        Разместите кемпинг или глэмпинг на Астории: календарь занятости, заявки и карточка объекта
+        в одном кабинете — меньше хаоса в мессенджерах, больше структуры в бронированиях.
+    </p>
+
+    <div class="cb-static-grid cb-static-grid--2" style="margin-bottom:2rem;">
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
+            <h3>Карточка и медиа</h3>
+            <p>Описание, фото, удобства и тип размещения — гости видят актуальную информацию до брони.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></div>
+            <h3>Календарь и цены</h3>
+            <p>Отмечайте занятые дни и спецпериоды, чтобы даты на сайте совпадали с реальностью.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-inbox"></i></div>
+            <h3>Заявки и брони</h3>
+            <p>Список бронирований в кабинете владельца — проще отвечать и планировать загрузку.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>
+            <h3>Точка на карте</h3>
+            <p>Объект отображается на общей карте: путешественники находят вас рядом с маршрутом.</p>
+        </div>
+    </div>
+
+    <section class="cb-static-section">
+        <h2>Как подключиться</h2>
+        <p>
+            Зарегистрируйтесь и обратитесь к нам через форму на странице
+            <a href="{% url 'contacts' %}" class="cb-link-inline">контактов</a>
+            — подскажем, как получить роль владельца и заполнить первый объект.
+        </p>
+    </section>
+
+    {% if user.is_authenticated %}
+    <div class="cb-static-cta">
+        <p>У вас уже есть аккаунт — загляните в кабинет.</p>
+        {% if user.is_owner %}
+        <a href="{% url 'owner:dashboard' %}" class="cb-btn cb-btn--primary cb-btn--ripple">Кабинет владельца</a>
+        {% else %}
+        <a href="{% url 'contacts' %}" class="cb-btn cb-btn--primary cb-btn--ripple">Написать нам</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="cb-static-cta">
+        <p>Создайте аккаунт и свяжитесь с нами для подключения площадки.</p>
+        <a href="{% url 'accounts:register' %}" class="cb-btn cb-btn--primary cb-btn--ripple">Регистрация</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

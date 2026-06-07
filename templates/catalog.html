@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Каталог объектов — Астория{% endblock %}
+
+{% block content %}
+<section class="cb-container" style="padding-top: 5.25rem; padding-bottom: 1.25rem;">
+    <div class="cb-home-intro__inner" style="margin-top: 0;">
+        <div>
+            <h1 class="cb-h1" style="margin-bottom:0.5rem;">Каталог объектов</h1>
+            <p class="cb-home-intro__lead" style="margin:0;">
+                Ищите по названию или перейдите на <strong>карту</strong> для фильтров по региону и удобствам.
+            </p>
+        </div>
+        <div class="cb-home-intro__actions">
+            <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple">
+                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Открыть карту
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="cb-container" aria-label="Поиск по каталогу" style="padding-bottom: 1.25rem;">
+    <form method="get" class="cb-form-stack" style="max-width: 560px;">
+        <div class="cb-form-group" style="margin-bottom: 0.65rem;">
+            <label for="catalog-search" class="cb-label">Поиск</label>
+            <div class="cb-catalog-search-row">
+                <input
+                    type="search"
+                    id="catalog-search"
+                    name="search"
+                    class="cb-filter-search"
+                    placeholder="Название кемпинга…"
+                    value="{{ query }}"
+                >
+                <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple">
+                    Найти
+                </button>
+            </div>
+        </div>
+        {% if query %}
+        <div style="display:flex; gap: 0.65rem; flex-wrap: wrap;">
+            <a href="{% url 'catalog' %}" class="cb-btn cb-btn--ghost">Сбросить</a>
+        </div>
+        {% endif %}
+    </form>
+</section>
+
+<section class="cb-container cb-home-catalog" aria-label="Объекты каталога" style="padding-bottom: 2.25rem;">
+    {% if camps %}
+    <div class="cb-home-grid">
+        {% for camp in camps %}
+        {% include 'includes/camp_card.html' with camp=camp only %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="cb-empty-state">Пока нет площадок в каталоге.</p>
+    {% endif %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="cb-pagination" aria-label="Страницы каталога">
+        {% if page_obj.has_previous %}
+        <a
+            href="?{% if query %}search={{ query|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}"
+            class="cb-btn cb-btn--ghost"
+        >Назад</a>
+        {% endif %}
+        <span class="cb-pagination__meta">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a
+            href="?{% if query %}search={{ query|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}"
+            class="cb-btn cb-btn--ghost"
+        >Вперёд</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+
+{% include 'includes/sections/how_it_works_section.html' %}
+{% include 'includes/sections/faq_section.html' %}
+{% endblock %}
+

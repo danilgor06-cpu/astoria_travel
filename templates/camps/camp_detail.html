@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}{{ camp.name }} — Астория{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<div
+    id="camp-detail-root"
+    class="cb-detail-wrap cb-animate-in"
+    data-camp-id="{{ camp.pk }}"
+    data-api-availability="{{ api_availability_url }}"
+    data-booking-create="{% url 'bookings:create' camp.pk %}"
+    data-login-url="{% url 'accounts:login' %}"
+    data-is-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+>
+    <a href="{% url 'map' %}" class="cb-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> К карте
+    </a>
+
+    <div class="cb-detail-grid">
+        <div class="cb-detail-media">
+            <div class="cb-hero-swiper">
+                <div class="swiper camp-gallery-swiper">
+                    <div class="swiper-wrapper">
+                        {% for img in camp.images.all %}
+                        <div class="swiper-slide">
+                            <img src="{{ img.image.url }}" alt="{{ camp.name }}">
+                        </div>
+                        {% empty %}
+                        <div class="swiper-slide cb-detail-slide--empty" aria-hidden="true">
+                            <i class="fa-solid fa-image" aria-hidden="true"></i>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if camp.images.all|length > 1 %}
+                    <div class="swiper-button-prev" aria-label="Предыдущий"></div>
+                    <div class="swiper-button-next" aria-label="Следующий"></div>
+                    {% endif %}
+                    <div class="swiper-pagination"></div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="cb-detail-aside" aria-label="Бронирование">
+            <div class="cb-booking-card">
+                <p class="cb-subhead" style="color:var(--cb-text-on-dark-muted);margin-bottom:0.35rem;">Цена за ночь</p>
+                <p class="cb-mono" style="font-size:clamp(1.35rem,4vw,1.75rem);font-weight:500;color:var(--cb-text-on-dark);margin:0 0 1.25rem;">
+                    {{ camp.price_per_night }} <span style="font-size:1rem;font-family:var(--cb-font-body);opacity:0.85;">₽</span>
+                </p>
+
+                <div class="cb-form-group">
+                    <label class="cb-label" for="camp-date-range">Даты проживания</label>
+                    <input type="text" id="camp-date-range" class="cb-date-input" readonly placeholder="Выберите даты…">
+                </div>
+
+                <p id="availability-message" class="cb-avail-msg"></p>
+
+                <a id="book-btn" href="#" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block cb-btn--disabled">
+                    Забронировать
+                </a>
+            </div>
+        </aside>
+
+        <div class="cb-detail-body">
+            <div class="cb-detail-body__intro">
+                <h1 class="cb-h1" style="margin-bottom:0.5rem;">{{ camp.name }}</h1>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem 1.25rem;font-size:0.9375rem;color:var(--cb-text-on-dark-muted);">
+                    <span class="cb-stars" style="margin-left:0;"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ camp.rating }}</span>
+                    <span>{{ review_count }} отзывов</span>
+                    <span>{{ camp.get_camp_type_display }}</span>
+                </div>
+                <p style="margin-top:1rem;display:flex;align-items:flex-start;gap:0.5rem;color:var(--cb-text-on-dark-muted);">
+                    <i class="fa-solid fa-location-dot" style="margin-top:0.2rem;color:var(--cb-card);" aria-hidden="true"></i>
+                    {{ camp.address }}
+                </p>
+            </div>
+
+            <section style="margin-top:2rem;">
+                <h2 class="cb-h3">Описание</h2>
+                <p class="cb-text-on-card" style="color:var(--cb-text-on-dark-muted);white-space:pre-line;line-height:1.65;">{{ camp.description }}</p>
+            </section>
+
+            {% if camp.amenities.all %}
+            <section style="margin-top:2rem;">
+                <h2 class="cb-h3">Удобства</h2>
+                <ul class="cb-pill-list" style="margin-top:0.75rem;">
+                    {% for a in camp.amenities.all %}
+                    <li>
+                        {% if a.icon %}<i class="{{ a.icon }}" aria-hidden="true"></i>{% endif %}
+                        {{ a.name }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            {% if camp.extra_services.all %}
+            <section class="cb-extra-services" style="margin-top:2rem;">
+                <h2 class="cb-h3">Дополнительные услуги</h2>
+                <p class="cb-muted" style="font-size:0.875rem;margin:0.35rem 0 0.85rem;">Оплачиваются отдельно; наличие и условия уточняйте при бронировании.</p>
+                <ul class="cb-extra-services__list">
+                    {% for s in camp.extra_services.all %}
+                    <li class="cb-extra-services__item">
+                        <div>
+                            <strong class="cb-extra-services__name">{{ s.name }}</strong>
+                            {% if s.description %}<p class="cb-extra-services__desc">{{ s.description }}</p>{% endif %}
+                        </div>
+                        <span class="cb-extra-services__price cb-mono">{{ s.price|floatformat:0 }} ₽</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            <section style="margin-top:2rem;">
+                <h2 class="cb-h3">Как добраться</h2>
+                <div id="camp-mini-map" class="cb-detail-map" data-lat="{{ camp.latitude|unlocalize }}" data-lng="{{ camp.longitude|unlocalize }}" data-camp-type="{{ camp.camp_type }}" style="margin-top:0.75rem;"></div>
+            </section>
+
+            <section id="camp-reviews" style="margin-top:2.5rem;">
+                <h2 class="cb-h3">Отзывы</h2>
+
+                {% if user.is_authenticated and can_review and review_form %}
+                <div class="cb-review-form" style="margin-top:1rem;">
+                    <h3 class="cb-h3" style="font-size:1.1rem;">Ваш отзыв</h3>
+                    <form method="post" action="" class="cb-form-stack" style="margin-top:1rem;">
+                        {% csrf_token %}
+                        <input type="hidden" name="submit_review" value="1">
+                        {% for field in review_form %}
+                        <div class="cb-form-group">
+                            <label for="{{ field.id_for_label }}" class="cb-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <ul class="cb-errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple">Отправить отзыв</button>
+                    </form>
+                </div>
+                {% elif user.is_authenticated and not can_review %}
+                <p class="cb-muted" style="margin:1rem 0 1.5rem;font-size:0.875rem;">Оставить отзыв могут гости после подтверждённого или завершённого бронирования.</p>
+                {% endif %}
+
+                <ul style="list-style:none;margin:0;padding:0;">
+                    {% for r in reviews %}
+                    <li class="cb-review-card">
+                        <div class="cb-review-card__head">
+                            <div class="cb-avatar" aria-hidden="true">{{ r.user.username|slice:":1"|upper }}</div>
+                            <div>
+                                <strong class="cb-text-on-card" style="color:var(--cb-text-on-dark);">{{ r.user.username }}</strong>
+                                <div class="cb-muted" style="font-size:0.75rem;">{{ r.created_at|date:"d.m.Y H:i" }}</div>
+                            </div>
+                            <span class="cb-stars"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ r.rating }}</span>
+                        </div>
+                        <p style="margin:0;font-size:0.9375rem;color:var(--cb-text-on-dark-muted);">{{ r.comment }}</p>
+                    </li>
+                    {% empty %}
+                    <li class="cb-muted" style="font-size:0.875rem;">Пока нет отзывов.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/camp_detail.js' %}"></script>
+{% endblock %}

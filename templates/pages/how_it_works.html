@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Как это работает — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-static-page cb-animate-in">
+    <h1 class="cb-h1">Как это работает</h1>
+    <p class="cb-static-lead">
+        Короткий путь от идеи «хочу на природу» до подтверждённого бронирования — в несколько шагов.
+    </p>
+
+    <div class="cb-static-grid cb-static-grid--2" style="margin-bottom:2rem;">
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <h3>1. Каталог или карта</h3>
+            <p>На главной просмотрите каталог площадок или откройте раздел «Карта»: приблизьте регион и отфильтруйте по типу размещения, удобствам и бюджету.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-images"></i></div>
+            <h3>2. Сравните объекты</h3>
+            <p>Загляните в карточку: фото, описание, удобства, отзывы и цена за ночь — всё в одном месте.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+            <h3>3. Выберите даты</h3>
+            <p>Укажите заезд и выезд, проверьте доступность и оформите бронирование через форму на сайте.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-user-check"></i></div>
+            <h3>4. Ведите брони в профиле</h3>
+            <p>После входа в аккаунт ваши бронирования доступны в разделе «Мои бронирования».</p>
+        </div>
+    </div>
+
+    <section class="cb-static-section">
+        <h2>Нужен аккаунт?</h2>
+        <p>
+            Для просмотра карты и карточек аккаунт не обязателен. Регистрация понадобится, чтобы оформить бронь
+            и вернуться к своим поездкам позже.
+        </p>
+    </section>
+
+    <div class="cb-static-cta">
+        <p>Готовы начать?</p>
+        <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple">На карту</a>
+    </div>
+</div>
+{% endblock %}

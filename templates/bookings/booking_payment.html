@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата брони #{{ booking.pk }}{% endblock %}
+
+{% block content %}
+<div class="cb-page-narrow cb-page-narrow--compact cb-animate-in">
+    <a href="{% url 'bookings:detail' booking.pk %}" class="cb-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> К брони
+    </a>
+
+    <div class="cb-panel">
+        <h1 class="cb-h2 cb-text-on-card" style="margin-top:0;">Демо-оплата</h1>
+        <p class="cb-muted" style="font-size:0.875rem;color:var(--cb-text-secondary);">
+            {{ booking.camp.name }} · бронь #{{ booking.pk }}
+        </p>
+        <p class="cb-mono" style="font-size:1.5rem;font-weight:600;color:var(--cb-accent);margin:1rem 0;">
+            {{ booking.total_price }} ₽
+        </p>
+        <p class="cb-muted" style="font-size:0.8125rem;line-height:1.5;color:var(--cb-text-secondary);">
+            Это имитация платёжной страницы: карту вводить не нужно, запрос к банку не отправляется.
+            Позже здесь можно подключить ЮKassa, Stripe или другой провайдер.
+        </p>
+        <form method="post" class="cb-form-stack" style="margin-top:1.25rem;">
+            {% csrf_token %}
+            <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block">Оплатить (демо)</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

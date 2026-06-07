@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}О нас — Астория{% endblock %}
+
+{% block body_class %}cb-about-page{% endblock %}
+
+{% block content %}
+<section class="cb-hero-glass cb-about-hero" aria-label="О нас: приветственный блок">
+    <div class="cb-hero-glass__bg" aria-hidden="true"></div>
+    <div class="cb-hero-glass__scrim" aria-hidden="true"></div>
+    <div class="cb-hero-glass__wrap cb-container">
+        <div class="cb-hero-glass__panel cb-about-hero__panel cb-hover-lift" data-cb-reveal="zoom">
+            <p class="cb-hero-glass__eyebrow cb-hero-brand" aria-label="ASTORIA TRAVEL">
+                <span class="cb-hero-brand__word">ASTORIA</span>
+                <img
+                    class="cb-hero-brand__mark"
+                    src="{% static 'images/logo-no-text.png' %}"
+                    alt=""
+                    width="18"
+                    height="18"
+                    decoding="async"
+                    loading="eager"
+                    onerror="this.style.display='none'"
+                >
+                <span class="cb-hero-brand__word">TRAVEL</span>
+            </p>
+            <h1 class="cb-hero-glass__title" style="margin-bottom:0.75rem;">
+                <span class="cb-type-in">О нас — про маршрут,</span><br>
+                <span class="cb-home-hero__accent">а не про суету.</span>
+            </h1>
+            <p class="cb-hero-glass__lead" style="margin-bottom:1.25rem;max-width:48rem;">
+                Мы помогаем устать от асфальта не на словах, а на деле: находить места на карте,
+                сравнивать условия и бронировать выходные у воды или в лесу — спокойно и прозрачно.
+            </p>
+            <div class="cb-hero-glass__actions">
+                <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple">
+                    <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Открыть карту
+                </a>
+                <a href="{% url 'home' %}#contacts" class="cb-btn cb-btn--hero-secondary cb-btn--ripple">
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> Связаться
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="cb-static-page cb-animate-in cb-ambient cb-about-body">
+
+    <p class="cb-static-lead" style="margin-top:2rem;">
+        Астория — это единый интерфейс для планирования отдыха на природе: карта, фильтры, бронирования и кабинет.
+    </p>
+
+    <div class="cb-static-grid cb-static-grid--3" style="margin-bottom:2.5rem;" data-cb-reveal>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></div>
+            <h3>Карта в центре</h3>
+            <p>Сначала место на карте, потом детали: так проще спланировать маршрут и увидеть соседние точки отдыха.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3>Прозрачные условия</h3>
+            <p>Цены, удобства и доступные даты собраны в одном интерфейсе — меньше сюрпризов по приезду.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></div>
+            <h3>Владельцы и гости</h3>
+            <p>Площадка связывает тех, кто ищет отдых на природе, с теми, кто готов его принять.</p>
+        </div>
+    </div>
+
+    <section class="cb-static-section" data-cb-reveal>
+        <h2>Для кого мы делаем сервис</h2>
+        <p>
+            Для путешественников 20–40 лет, семей и компаний, которым важны свежий воздух, простота выбора
+            и понятное бронирование. Для владельцев баз и глэмпингов — чтобы меньше рутины в переписке и больше
+            времени на гостей и хозяйство.
+        </p>
+    </section>
+
+    <section class="cb-static-section" data-cb-reveal>
+        <h2>История Астории</h2>
+        <p>
+            Астория появилась из простой боли: выбрать место для отдыха на природе легко на словах, но на деле
+            всё распадается на десятки чатов, таблиц, разрозненные посты и “а какие там условия?”.
+            Мы захотели собрать это в один понятный маршрут — от идеи до поездки.
+        </p>
+        <p>
+            Мы начали с карты — потому что отдых всегда начинается с точки на маршруте. Потом добавили фильтры,
+            чтобы выбор занимал минуты, а не вечер. И наконец — бронирование, чтобы даты и правила были прозрачны,
+            а у владельцев появился порядок в заявках.
+        </p>
+        <p>
+            Для нас Астория — это не “ещё один каталог”. Это сервис, который возвращает людям самое важное:
+            ощущение, что поездка уже началась, когда вы выбираете место — спокойно, красиво и без лишней суеты.
+        </p>
+    </section>
+
+    <section class="cb-static-section" data-cb-reveal>
+        <h2>Мы делаем это измеримо</h2>
+        <p class="cb-muted" style="margin-top:-0.25rem;">
+            Не ради цифр — ради ощущения простоты. Но цифры помогают держать планку.
+        </p>
+
+        <div class="cb-about-metrics" style="margin-top:1rem;">
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="1200">0</div>
+                <div class="cb-about-metric__label">поисков в день (цель)</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="3">0</div>
+                <div class="cb-about-metric__label">минуты до выбора</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="24">0</div>
+                <div class="cb-about-metric__label">часа на ответ владельца</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="0">0</div>
+                <div class="cb-about-metric__label">лишних таблиц в чатах</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cb-static-section" data-cb-reveal>
+        <h2>Как мы работаем</h2>
+        <div class="cb-about-tabs" data-cb-tabs>
+            <div class="cb-about-tabs__tablist" role="tablist" aria-label="Подход Астории">
+                <button class="cb-about-tabs__tab is-active" type="button" role="tab" aria-selected="true" data-tab="guest">
+                    <i class="fa-solid fa-person-hiking" aria-hidden="true"></i> Гость
+                </button>
+                <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-tab="owner">
+                    <i class="fa-solid fa-store" aria-hidden="true"></i> Владелец
+                </button>
+                <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-tab="trust">
+                    <i class="fa-solid fa-shield-heart" aria-hidden="true"></i> Доверие
+                </button>
+            </div>
+
+            <div class="cb-about-tabs__panes">
+                <div class="cb-about-tabs__pane is-active" role="tabpanel" data-pane="guest">
+                    <h3 class="cb-h3" style="margin:0 0 0.6rem;">Путь гостя: без перегруза</h3>
+                    <ul class="cb-about-bullets">
+                        <li><strong>Сначала карта</strong> — выбор начинается с точки на маршруте.</li>
+                        <li><strong>Фильтры</strong> — только то, что влияет на решение.</li>
+                        <li><strong>Бронь</strong> — понятные условия и статусы.</li>
+                    </ul>
+                </div>
+
+                <div class="cb-about-tabs__pane" role="tabpanel" data-pane="owner">
+                    <h3 class="cb-h3" style="margin:0 0 0.6rem;">Путь владельца: порядок в заявках</h3>
+                    <ul class="cb-about-bullets">
+                        <li><strong>Карточка объекта</strong> — фото, удобства, тип размещения.</li>
+                        <li><strong>Календарь</strong> — занятость и спеццены.</li>
+                        <li><strong>Статусы</strong> — подтверждение, оплата, завершение.</li>
+                    </ul>
+                </div>
+
+                <div class="cb-about-tabs__pane" role="tabpanel" data-pane="trust">
+                    <h3 class="cb-h3" style="margin:0 0 0.6rem;">Доверие: как в хорошей поездке</h3>
+                    <ul class="cb-about-bullets">
+                        <li><strong>Прозрачность</strong> — условия до брони, а не “уточните в личке”.</li>
+                        <li><strong>Контекст</strong> — то, что важно именно вашему формату отдыха.</li>
+                        <li><strong>Коммуникация</strong> — меньше шума, больше ясности.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cb-static-section" data-cb-reveal>
+        <h2>Куда мы идём</h2>
+        <p class="cb-muted" style="margin-top:-0.25rem;">Мини‑дорожная карта — чтобы было ясно, что улучшится дальше.</p>
+        <div class="cb-about-timeline">
+            <div class="cb-about-timeline__item">
+                <div class="cb-about-timeline__dot" aria-hidden="true"></div>
+                <div class="cb-about-timeline__card cb-hover-lift">
+                    <div class="cb-subhead">Сейчас</div>
+                    <h3 class="cb-h3" style="margin:0.35rem 0 0.35rem;">Карта + каталог + брони</h3>
+                    <p class="cb-muted" style="margin:0;">Упор на быстрый выбор и понятный процесс бронирования.</p>
+                </div>
+            </div>
+            <div class="cb-about-timeline__item">
+                <div class="cb-about-timeline__dot" aria-hidden="true"></div>
+                <div class="cb-about-timeline__card cb-hover-lift">
+                    <div class="cb-subhead">Далее</div>
+                    <h3 class="cb-h3" style="margin:0.35rem 0 0.35rem;">Рекомендации и подборки</h3>
+                    <p class="cb-muted" style="margin:0;">Умный выбор по сезону, маршруту и формату отдыха.</p>
+                </div>
+            </div>
+            <div class="cb-about-timeline__item">
+                <div class="cb-about-timeline__dot" aria-hidden="true"></div>
+                <div class="cb-about-timeline__card cb-hover-lift">
+                    <div class="cb-subhead">Скоро</div>
+                    <h3 class="cb-h3" style="margin:0.35rem 0 0.35rem;">Платежи и документы</h3>
+                    <p class="cb-muted" style="margin:0;">Чеки, предоплата и понятные правила отмены.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="cb-static-grid cb-static-grid--3" style="margin-bottom:2.5rem;" data-cb-reveal>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></div>
+            <h3>Наш принцип</h3>
+            <p>Сначала маршрут и место, потом детали. Мы строим опыт вокруг карты и контекста поездки.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-list-check"></i></div>
+            <h3>Наша цель</h3>
+            <p>Сделать выбор честным: условия, цены, удобства и доступность — без “уточните в личке”.</p>
+        </div>
+        <div class="cb-static-card">
+            <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-leaf"></i></div>
+            <h3>Наш фокус</h3>
+            <p>Природа и люди. Мы помогаем гостям находить отдых, а владельцам — управлять им структурно.</p>
+        </div>
+    </div>
+
+    <div class="cb-static-cta cb-hover-lift" data-cb-reveal>
+        <p>Уже знаете даты? Откройте карту и выберите место.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;justify-content:center;">
+            <a href="{% url 'map' %}" class="cb-btn cb-btn--primary cb-btn--ripple">
+                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Перейти к карте
+            </a>
+            <a href="{% url 'home' %}#contacts" class="cb-btn cb-btn--ghost">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i> Связаться
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Бронирование — {{ camp.name }}{% endblock %}
+
+{% block content %}
+<div class="cb-page-narrow cb-page-narrow--wide cb-animate-in">
+    <a href="{% url 'camps:detail' camp.pk %}" class="cb-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> К объекту
+    </a>
+
+    <div class="cb-panel">
+        <h1 class="cb-h2 cb-text-on-card" style="margin-top:0;">Бронирование</h1>
+        <p class="cb-muted" style="color:var(--cb-text-secondary);margin-bottom:1.5rem;">{{ camp.name }}</p>
+
+        {% if check_in and check_out %}
+        <div style="margin-bottom:1.5rem;padding:1rem;border-radius:var(--cb-radius-sm);background:rgba(37,52,79,0.06);border:1px solid var(--cb-border);font-size:0.875rem;color:var(--cb-text-on-card);">
+            <p style="margin:0;"><span class="cb-muted" style="color:var(--cb-text-secondary);">Заезд:</span> <strong class="cb-mono">{{ check_in|date:"d.m.Y" }}</strong></p>
+            <p style="margin:0.35rem 0 0;"><span class="cb-muted" style="color:var(--cb-text-secondary);">Выезд:</span> <strong class="cb-mono">{{ check_out|date:"d.m.Y" }}</strong></p>
+            <p style="margin:0.75rem 0 0;font-weight:600;color:var(--cb-brand);" class="cb-mono">
+                {{ nights }} ноч. · проживание <span id="cb-acc-total" data-value="{{ accommodation_total }}">{{ accommodation_total }}</span> ₽
+            </p>
+        </div>
+        {% else %}
+        <div class="cb-alert cb-alert--warning" style="margin-bottom:1.5rem;">
+            Укажите даты на странице кемпинга и нажмите «Забронировать».
+        </div>
+        {% endif %}
+
+        <form method="post" action="" class="cb-form-stack">
+            {% csrf_token %}
+            {% for field in form %}
+                {% if field.is_hidden %}
+                    {{ field }}
+                {% elif field.name != 'payment_method' %}
+                <div class="cb-form-group">
+                    <label for="{{ field.id_for_label }}" class="cb-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <ul class="cb-errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if extra_services %}
+            <div class="cb-form-group" style="margin-top:0.5rem;">
+                <span class="cb-label">Дополнительные услуги</span>
+                <p class="cb-muted" style="font-size:0.8125rem;margin:0 0 0.5rem;color:var(--cb-text-secondary);">Укажите количество (0 — не нужно).</p>
+                <div style="border:1px solid var(--cb-border);border-radius:var(--cb-radius-sm);padding:0 0.75rem;background:rgba(37,52,79,0.04);">
+                    {% for s in extra_services %}
+                    <div class="cb-extra-row" data-unit-price="{{ s.price }}">
+                        <div style="flex:1;min-width:0;">
+                            <strong style="font-size:0.9rem;color:var(--cb-text-on-card);">{{ s.name }}</strong>
+                            {% if s.description %}
+                            <p class="cb-muted" style="font-size:0.75rem;margin:0.2rem 0 0;color:var(--cb-text-secondary);">{{ s.description|truncatewords:24 }}</p>
+                            {% endif %}
+                            <p class="cb-mono" style="margin:0.35rem 0 0;font-size:0.8125rem;color:var(--cb-accent);">{{ s.price }} ₽ / ед.</p>
+                        </div>
+                        <input type="number" class="cb-input cb-extra-qty cb-extra-row__qty" name="extra_qty_{{ s.pk }}" min="0" max="50" value="0" inputmode="numeric" aria-label="Количество: {{ s.name }}">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="cb-form-group cb-payment-method-group">
+                <span class="cb-label">{{ form.payment_method.label }}</span>
+                {{ form.payment_method }}
+                {% if form.payment_method.errors %}
+                <ul class="cb-errorlist">{% for e in form.payment_method.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                {% endif %}
+                <p class="cb-muted" style="font-size:0.75rem;margin:0.5rem 0 0;color:var(--cb-text-secondary);">«Онлайн» — демонстрация: деньги не списываются, подходит для отладки и презентаций.</p>
+            </div>
+
+            {% if check_in and check_out %}
+            <p class="cb-mono" style="margin:0.5rem 0 0;font-size:1.05rem;font-weight:600;color:var(--cb-text-on-card);">
+                Итого к оплате: <span id="cb-grand-total">{{ preview_grand }}</span> ₽
+            </p>
+            {% endif %}
+
+            <button type="submit" class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--block{% if not check_in or not check_out %} cb-btn--disabled{% endif %}" style="margin-top:0.75rem;"
+                    {% if not check_in or not check_out %}disabled{% endif %}>
+                Подтвердить бронирование
+            </button>
+        </form>
+    </div>
+</div>
+{% if check_in and check_out %}
+<script>
+(function () {
+  var accEl = document.getElementById('cb-acc-total');
+  var grandEl = document.getElementById('cb-grand-total');
+  if (!accEl || !grandEl) return;
+  var acc = parseFloat(accEl.getAttribute('data-value'), 10) || 0;
+  var inputs = document.querySelectorAll('.cb-extra-qty');
+  function fmt(n) {
+    return (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '') || '0';
+  }
+  function sum() {
+    var e = 0;
+    inputs.forEach(function (inp) {
+      var row = inp.closest('[data-unit-price]');
+      if (!row) return;
+      var p = parseFloat(row.getAttribute('data-unit-price'), 10) || 0;
+      var q = parseInt(inp.value, 10) || 0;
+      e += p * q;
+    });
+    grandEl.textContent = fmt(acc + e);
+  }
+  inputs.forEach(function (i) { i.addEventListener('input', sum); i.addEventListener('change', sum); });
+})();
+</script>
+{% endif %}
+{% endblock %}

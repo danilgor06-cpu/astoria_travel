@@ -1,0 +1,41 @@
+{% extends 'owner/base.html' %}
+
+{% block title %}Дашборд владельца — Астория{% endblock %}
+
+{% block owner_content %}
+<h1 class="cb-h1">Дашборд</h1>
+
+<div class="cb-stat-grid">
+    <div class="cb-stat-card">
+        <p class="cb-subhead" style="margin-bottom:0.25rem;">Объектов</p>
+        <p class="cb-mono">{{ camps_count }}</p>
+    </div>
+    <div class="cb-stat-card">
+        <p class="cb-subhead" style="margin-bottom:0.25rem;">Всего броней</p>
+        <p class="cb-mono">{{ total_bookings }}</p>
+    </div>
+    <div class="cb-stat-card">
+        <p class="cb-subhead" style="margin-bottom:0.25rem;">Ожидают решения</p>
+        <p class="cb-mono" style="color:var(--cb-brand);">{{ pending_bookings }}</p>
+    </div>
+    <div class="cb-stat-card">
+        <p class="cb-subhead" style="margin-bottom:0.25rem;">Загрузка (30 дн.)</p>
+        <p class="cb-mono">{{ occupancy_pct }}%</p>
+        <p class="cb-muted" style="font-size:0.75rem;margin:0.35rem 0 0;color:var(--cb-text-secondary);">{{ booked_nights_30d }} ночей занято</p>
+    </div>
+</div>
+
+<div class="cb-panel" style="margin-bottom:2rem;">
+    <h2 class="cb-h3 cb-text-on-card" style="margin-top:0;">Бронирования — тренд</h2>
+    <svg class="cb-spark" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">
+        <path class="area" d="M0,64 L0,50 40,44 80,48 120,36 160,40 200,32 200,64 Z"/>
+        <polyline points="0,50 40,44 80,48 120,36 160,40 200,32"/>
+    </svg>
+    <p class="cb-muted" style="font-size:0.75rem;margin:0;color:var(--cb-text-secondary);">Минималистичный SVG-график (декоративный обзор).</p>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+    <a href="{% url 'owner:camp_create' %}" class="cb-btn cb-btn--primary cb-btn--ripple"><i class="fa-solid fa-plus" aria-hidden="true"></i> Добавить объект</a>
+    <a href="{% url 'owner:bookings_list' %}" class="cb-btn cb-btn--outline-card">Бронирования</a>
+</div>
+{% endblock %}

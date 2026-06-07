@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль — Астория{% endblock %}
+
+{% block content %}
+<div class="cb-container cb-animate-in cb-ambient" style="padding:1.25rem 0 2.5rem;">
+    <div class="cb-panel cb-hover-lift" data-cb-reveal="zoom" style="margin-bottom:1rem;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:0.85rem;">
+                <div class="cb-avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</div>
+                <div>
+                    <h1 class="cb-h1" style="margin:0 0 0.25rem;font-size:clamp(1.5rem,4vw,2rem);">Личный кабинет</h1>
+                    <p class="cb-muted" style="margin:0;">Здравствуйте, <strong style="color:var(--cb-text-on-card);">{{ request.user.username }}</strong>.</p>
+                </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <a class="cb-btn cb-btn--primary cb-btn--ripple" href="{% url 'map' %}">
+                    <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Открыть карту
+                </a>
+                <a class="cb-btn cb-btn--ghost" href="{% url 'bookings:my_bookings' %}">
+                    <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Мои бронирования
+                </a>
+                {% if request.user.is_owner %}
+                <a class="cb-btn cb-btn--ghost" href="{% url 'owner:dashboard' %}">
+                    <i class="fa-solid fa-store" aria-hidden="true"></i> Кабинет владельца
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="cb-about-metrics" style="margin-top:1rem;">
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="{{ bookings|length }}">0</div>
+                <div class="cb-about-metric__label">бронирований (последние)</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="{% if request.user.is_owner %}1{% else %}0{% endif %}">0</div>
+                <div class="cb-about-metric__label">статус владельца</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="{% if request.user.email %}1{% else %}0{% endif %}">0</div>
+                <div class="cb-about-metric__label">email указан</div>
+            </div>
+            <div class="cb-about-metric cb-hover-lift">
+                <div class="cb-about-metric__value cb-mono" data-cb-count="{% if request.user.phone %}1{% else %}0{% endif %}">0</div>
+                <div class="cb-about-metric__label">телефон указан</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cb-about-tabs" data-cb-tabs data-cb-reveal>
+        <div class="cb-about-tabs__tablist" role="tablist" aria-label="Разделы кабинета">
+            <button class="cb-about-tabs__tab is-active" type="button" role="tab" aria-selected="true" data-tab="overview">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Обзор
+            </button>
+            <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-tab="profile">
+                <i class="fa-solid fa-id-card" aria-hidden="true"></i> Профиль
+            </button>
+            <button class="cb-about-tabs__tab" type="button" role="tab" aria-selected="false" data-tab="bookings">
+                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Бронирования
+            </button>
+        </div>
+
+        <div class="cb-about-tabs__panes">
+            <div class="cb-about-tabs__pane is-active" role="tabpanel" data-pane="overview">
+                <div class="cb-static-grid cb-static-grid--3" style="margin-bottom:0.25rem;">
+                    <div class="cb-static-card cb-hover-lift">
+                        <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></div>
+                        <h3>Настройки</h3>
+                        <p>Обновите данные профиля и пароль — это занимает минуту.</p>
+                        <div style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+                            <a class="cb-btn cb-btn--primary cb-btn--ripple cb-btn--sm" href="{% url 'accounts:profile_edit' %}">Редактировать</a>
+                            <a class="cb-btn cb-btn--ghost cb-btn--sm" href="{% url 'accounts:change_password' %}">Сменить пароль</a>
+                        </div>
+                    </div>
+                    <div class="cb-static-card cb-hover-lift">
+                        <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-route"></i></div>
+                        <h3>Поездки</h3>
+                        <p>Ваши бронирования всегда под рукой — с датами и статусами.</p>
+                        <div style="margin-top:0.85rem;">
+                            <a class="cb-link-inline" href="{% url 'bookings:my_bookings' %}">Открыть бронирования</a>
+                        </div>
+                    </div>
+                    {% if request.user.is_owner %}
+                    <div class="cb-static-card cb-hover-lift">
+                        <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
+                        <h3>Для владельцев</h3>
+                        <p>Календарь, заявки и управление объектами — в кабинете владельца.</p>
+                        <div style="margin-top:0.85rem;">
+                            <a class="cb-btn cb-btn--ghost cb-btn--sm" href="{% url 'owner:dashboard' %}">Перейти</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="cb-static-card cb-hover-lift">
+                        <div class="cb-static-card__icon" aria-hidden="true"><i class="fa-solid fa-seedling"></i></div>
+                        <h3>Откройте новое</h3>
+                        <p>Найдите место на карте — у воды, в лесу или в горах.</p>
+                        <div style="margin-top:0.85rem;">
+                            <a class="cb-btn cb-btn--ghost cb-btn--sm" href="{% url 'map' %}">К карте</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="cb-about-tabs__pane" role="tabpanel" data-pane="profile">
+                <div class="cb-panel" style="background:rgba(12,20,18,0.35);border:1px solid rgba(255,255,255,0.12);">
+                    <h2 class="cb-h3" style="margin:0 0 0.75rem;">Данные профиля</h2>
+                    <p class="cb-muted" style="margin:0;font-size:0.95rem;">
+                        <strong style="color:var(--cb-text-on-card);">Имя:</strong> {{ request.user.first_name }} {{ request.user.last_name }}<br>
+                        <strong style="color:var(--cb-text-on-card);">Email:</strong> {{ request.user.email|default:"—" }}<br>
+                        <strong style="color:var(--cb-text-on-card);">Телефон:</strong> {% if request.user.phone %}{{ request.user.phone }}{% else %}—{% endif %}
+                    </p>
+                    <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        <a class="cb-btn cb-btn--primary cb-btn--ripple" href="{% url 'accounts:profile_edit' %}">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i> Редактировать
+                        </a>
+                        <a class="cb-btn cb-btn--ghost" href="{% url 'accounts:change_password' %}">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i> Сменить пароль
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cb-about-tabs__pane" role="tabpanel" data-pane="bookings">
+                <div class="cb-panel cb-hover-lift" style="background:rgba(12,20,18,0.35);border:1px solid rgba(255,255,255,0.12);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                        <h2 class="cb-h3" style="margin:0;">Последние бронирования</h2>
+                        <a class="cb-link-inline" href="{% url 'bookings:my_bookings' %}">Все</a>
+                    </div>
+
+                    {% if not bookings %}
+                    <p class="cb-muted" style="margin:0.75rem 0 0;">У вас пока нет бронирований.</p>
+                    <a href="{% url 'map' %}" class="cb-link-inline" style="display:inline-block;margin-top:0.75rem;">Найти на карте</a>
+                    {% else %}
+                    <ul style="list-style:none;margin:0.75rem 0 0;padding:0;">
+                        {% for b in bookings %}
+                        <li class="cb-booking-row cb-hover-lift">
+                            {% with img=b.camp.images.first %}
+                            {% if img %}
+                            <img src="{{ img.image.url }}" alt="" class="cb-booking-row__thumb">
+                            {% else %}
+                            <div class="cb-booking-row__thumb" style="display:flex;align-items:center;justify-content:center;background:rgba(97,120,145,0.25);">
+                                <i class="fa-solid fa-campground" style="font-size:1.5rem;color:var(--cb-text-secondary);" aria-hidden="true"></i>
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                            <div class="cb-booking-row__body">
+                                <a href="{% url 'camps:detail' b.camp.pk %}" class="cb-h3" style="font-size:1.05rem;text-decoration:none;color:var(--cb-text-on-card);display:inline-block;">
+                                    {{ b.camp.name }}
+                                </a>
+                                <p class="cb-muted" style="font-size:0.875rem;margin:0.35rem 0;">
+                                    <span class="cb-mono">{{ b.check_in_date|date:"d.m.Y" }}</span> — <span class="cb-mono">{{ b.check_out_date|date:"d.m.Y" }}</span>
+                                </p>
+                                <p style="margin:0.25rem 0 0.5rem;display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
+                                    <span class="cb-badge {% if b.status == 'confirmed' %}cb-badge--confirmed{% elif b.status == 'pending' %}cb-badge--pending{% elif b.status == 'canceled' %}cb-badge--canceled{% else %}cb-badge--completed{% endif %}">
+                                        {{ b.get_status_display }}
+                                    </span>
+                                    <span class="cb-badge {% if b.payment_status == 'paid' %}cb-badge--paid{% elif b.payment_status == 'awaiting' %}cb-badge--pending{% else %}cb-badge--completed{% endif %}">
+                                        {{ b.get_payment_status_display }}
+                                    </span>
+                                </p>
+                                <p class="cb-mono" style="margin:0;font-size:1.05rem;font-weight:500;color:var(--cb-accent);">{{ b.total_price }} ₽</p>
+                                <a href="{% url 'bookings:detail' b.pk %}" class="cb-link-inline" style="display:inline-block;margin-top:0.5rem;font-size:0.8125rem;">Подробнее</a>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

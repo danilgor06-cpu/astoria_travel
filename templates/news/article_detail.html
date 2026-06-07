@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — Астория{% endblock %}
+
+{% block content %}
+<article class="cb-static-page cb-animate-in">
+    <a href="{% url 'home' %}" class="cb-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> На главную
+    </a>
+    <time class="cb-news-article__time" datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d E Y" }}</time>
+    <h1 class="cb-h1">{{ article.title }}</h1>
+    <div class="cb-news-article__body">
+        {{ article.body|linebreaks }}
+    </div>
+</article>
+{% endblock %}
